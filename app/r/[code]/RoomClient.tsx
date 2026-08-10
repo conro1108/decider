@@ -12,10 +12,12 @@ import {
   ensureSignedIn,
   roomMascot,
   supabase,
+  type Option,
   type Player,
   type Room,
   type RoomPeek,
 } from "@/lib/supabase";
+import { SubmitScreen } from "./SubmitScreen";
 
 const NAME_IDEAS = [
   "Snack Captain",
@@ -42,7 +44,7 @@ export function RoomClient({ code }: { code: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [players, setPlayers] = useState<Player[]>([]);
   const [online, setOnline] = useState<Set<string>>(new Set());
-  const [optionCount, setOptionCount] = useState(0);
+  const [options, setOptions] = useState<Option[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [hostError, setHostError] = useState<string | null>(null);
   const autoOpened = useRef(false);
@@ -60,11 +62,12 @@ export function RoomClient({ code }: { code: string }) {
     async (room: Room, me: Player) => {
       setState({ kind: "member", room, me });
       await refreshPlayers(room.id);
-      const { count } = await supabase
+      const { data: opts } = await supabase
         .from("options")
-        .select("*", { count: "exact", head: true })
-        .eq("room_id", room.id);
-      setOptionCount(count ?? 0);
+        .select("*")
+        .eq("room_id", room.id)
+        .order("created_at");
+      if (opts) setOptions(opts);
     },
     [refreshPlayers],
   );
@@ -126,7 +129,12 @@ export function RoomClient({ code }: { code: string }) {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "decider", table: "options", filter: `room_id=eq.${roomId}` },
-        () => setOptionCount((n) => n + 1),
+        (payload) =>
+          setOptions((os) =>
+            os.some((o) => o.id === (payload.new as Option).id)
+              ? os
+              : [...os, payload.new as Option],
+          ),
       )
       .subscribe();
     return () => void supabase.removeChannel(ch);
@@ -230,10 +238,22 @@ export function RoomClient({ code }: { code: string }) {
   const isHost = me.user_id === room.host_id;
   const host = players.find((p) => p.user_id === room.host_id);
 
+  if (room.phase === "submitting") {
+    return (
+      <SubmitScreen
+        room={room}
+        me={me}
+        players={players}
+        options={options}
+        onHostAction={hostAction}
+        hostError={hostError}
+      />
+    );
+  }
+
   if (room.phase !== "lobby") {
-    // Steps 4–6 build these screens; until then, an honest placeholder.
+    // Steps 5–6 build these screens; until then, an honest placeholder.
     const copy: Record<string, string> = {
-      submitting: "Submissions are open",
       voting: "Voting is on",
       revealed: "The votes are in",
     };
@@ -249,7 +269,7 @@ export function RoomClient({ code }: { code: string }) {
     );
   }
 
-  const enough = optionCount >= (room.mode === "bracket" ? 2 : 1);
+  const enough = options.length >= (room.mode === "bracket" ? 2 : 1);
 
   return (
     <main
@@ -269,8 +289,8 @@ export function RoomClient({ code }: { code: string }) {
         </button>
         <p className="text-sm text-muted">
           {room.mode === "swipe" ? "Swipe mode" : "Bracket mode"} ·{" "}
-          {optionCount > 0
-            ? `${optionCount} option${optionCount === 1 ? "" : "s"} ready`
+          {options.length > 0
+            ? `${options.length} option${options.length === 1 ? "" : "s"} ready`
             : "no options yet"}
         </p>
       </header>

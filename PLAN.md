@@ -28,7 +28,7 @@ which case pick, and log what was picked and why.
 - [x] 1 — Design system kit *(Fable)*
 - [x] 2 — Schema + state machine *(Fable)*
 - [x] 3 — Rooms & lobby *(Fable)*
-- [ ] 4 — Submission phase *(Opus)*
+- [x] 4 — Submission phase *(Fable)*
 - [ ] 5 — Swipe deck *(Fable)*
 - [ ] 6 — Results reveal *(Fable choreography, Opus stats)*
 - [ ] 7 — Bracket mode *(Opus, Fable review)*
@@ -206,6 +206,26 @@ shipped, deviations from this plan, and what the next step needs to know.
   `start_voting` → friend's screen flips live; screenshots in `shots/`.
   Not built (deliberately): lobby rename UI (the grant exists), landing-page
   anonymous/timer settings (defaults fine until step 4 needs the toggle).
+
+- **Step 4 — Submission phase** *(Fable, 2026-08-10 — again planned for Opus,
+  again kicked off in a Fable session)*. Shipped
+  `app/r/[code]/SubmitScreen.tsx`, mounted from RoomClient's `submitting`
+  branch — the pattern steps 5–6 should follow: RoomClient keeps owning
+  state + subscriptions and hands `room`/`me`/`players`/`options` +
+  `onHostAction` down to a per-phase screen component. RoomClient now holds
+  full `Option[]` rows (fetched on enter, appended from the realtime INSERT
+  echo, deduped by id) instead of a bare count — step 5's deck reads the
+  same array. Submitting inserts the client's own options row (the RLS-gated
+  raw write); the form clears on success and lets the realtime echo place
+  the card, so what you see is what actually landed. Attribution: the
+  anonymous/attributed choice is a toggle on the create form ("Who pitched
+  what?") because settings are only writable at create — there's no
+  settings-update RPC and step 4 didn't add one. Anonymous rooms show no
+  bylines (except "you" on your own cards); attributed rooms show names.
+  Host close is `start_voting` directly (no separate "close" state), with
+  the button disabled below the option minimum. Verified with a two-browser
+  flow: open pitches → both pitch → cards cross over realtime → close →
+  voting placeholder flips live; `shots/submit-*.png`.
 
 ## Open questions / decisions
 

@@ -50,6 +50,15 @@ export type Player = {
   joined_at: string;
 };
 
+export type Option = {
+  id: string;
+  room_id: string;
+  label: string;
+  pitch: string | null;
+  submitted_by: string | null;
+  created_at: string;
+};
+
 export type RoomPeek = {
   question: string;
   mode: Mode;

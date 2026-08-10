@@ -21,6 +21,7 @@ export default function Home() {
   const [name, setName] = useState("");
   const [seeds, setSeeds] = useState("");
   const [seeding, setSeeding] = useState(false);
+  const [anonymous, setAnonymous] = useState(true);
   const [joinCode, setJoinCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export default function Home() {
         p_name: name.trim(),
         p_accent: accent,
         p_options: options,
+        p_settings: { anonymous },
       });
       if (error) throw error;
       router.push(`/r/${data.room.code}`);
@@ -136,6 +138,33 @@ export default function Home() {
           + seed some options now (or let everyone pitch)
         </button>
       )}
+
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+          Who pitched what?
+        </span>
+        <div className="flex rounded-[var(--radius-chip)] border border-line bg-surface p-1">
+          {(
+            [
+              [true, "Secret till reveal"],
+              [false, "Shown"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setAnonymous(value)}
+              className={`rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                anonymous === value
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)]"
+                  : "text-muted"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {error && <p className="text-sm text-no">{error}</p>}
 
