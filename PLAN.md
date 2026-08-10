@@ -341,6 +341,22 @@ shipped, deviations from this plan, and what the next step needs to know.
   stands — reload re-deals) and the host "nudge" (still no channel that
   earns it).
 
+- **Review pass over steps 7–9** *(Fable, 2026-08-10)*. One
+  principal-engineer pass; nothing critical. Fixed: (1) the flip to
+  `revealed` is a room's *last* event, so a dead channel at that moment
+  never healed — resync now also fires on `focus`/`online` and slow-polls
+  every 12s while the game's on; (2) `claim_host` success now refetches
+  directly instead of trusting the realtime echo; (3) matchup clocks get
+  +5s grace since clients burn ~5s on tally/overview beats before the next
+  matchup is visible; (4) a 0–0 captain's call now says so; (5) OG images
+  render emoji via twemoji (satori silently drops glyphs otherwise); (6)
+  the seeding shuffle no longer restarts when a vote ticks `matchups`'
+  identity mid-intro. Skipped: the fully-idle-room "closest call" stat
+  omission (unreachable in any room where someone is awake). Full bracket
+  flow re-verified after the fixes; verify green (a realtime check can
+  transiently fail right after a push while the engine catches up to the
+  rebuilt publication — rerun before believing it).
+
 ## Open questions / decisions
 
 Forks the plan doesn't cover, and calls made mid-session that later steps

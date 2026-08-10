@@ -159,6 +159,8 @@ export default async function OgImage({
     ),
     {
       ...size,
+      // Questions WILL contain 🍕; without this, satori drops the glyphs.
+      emoji: "twemoji",
       fonts: [
         {
           name: "Cabinet Grotesk",

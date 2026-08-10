@@ -200,6 +200,9 @@ function SeedingIntro({
   const [order, setOrder] = useState(() => options.map((o) => o.id));
   const [settled, setSettled] = useState(false);
 
+  // Runs once on the mount-time pairings: a votes_count tick mid-shuffle
+  // hands `matchups` a fresh identity, and restarting the interval would
+  // keep the shuffle from ever settling. Round-1 slots never change anyway.
   useEffect(() => {
     const finalOrder = matchups
       .filter((m) => m.round === 1)
@@ -218,7 +221,8 @@ function SeedingIntro({
       }
     }, 460);
     return () => clearInterval(iv);
-  }, [matchups]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const labelOf = (id: string) => options.find((o) => o.id === id)?.label;
   const chip = (id: string) => (
@@ -544,7 +548,9 @@ function ResultView({
 }) {
   const optionOf = (id: string | null) => options.find((o) => o.id === id);
   const total = m.votes_a + m.votes_b;
-  const captains = total > 0 && m.votes_a === m.votes_b;
+  // Equal votes on a decided matchup can only mean the captain called it —
+  // including the fully-idle 0–0 room, where it's the only explanation.
+  const captains = m.winner !== null && m.votes_a === m.votes_b;
   const sides = [
     { opt: optionOf(m.option_a), votes: m.votes_a, id: m.option_a },
     { opt: optionOf(m.option_b), votes: m.votes_b, id: m.option_b },

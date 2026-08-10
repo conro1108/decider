@@ -370,7 +370,10 @@ as $$
 declare
   nxt decider.matchups;
 begin
-  if exists (select 1 from decider.matchups where room_id = p_room and status = 'live') then
+  if exists (
+    select 1 from decider.matchups
+    where room_id = p_room and status in ('live', 'tiebreak')
+  ) then
     return;
   end if;
 
@@ -384,9 +387,12 @@ begin
   limit 1;
 
   if nxt.id is not null then
+    -- +5s of grace: clients spend ~5s on the previous matchup's tally beat
+    -- and the bracket overview before this one is even on screen, so the
+    -- clock starts padded rather than already running down.
     update decider.matchups
        set status = 'live',
-           ends_at = now() + make_interval(secs => decider._timer_seconds(p_room))
+           ends_at = now() + make_interval(secs => decider._timer_seconds(p_room) + 5)
      where id = nxt.id;
   end if;
 end;

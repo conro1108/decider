@@ -178,30 +178,42 @@ export function RoomClient({ code }: { code: string }) {
     return () => void supabase.removeChannel(ch);
   }, [roomId, meId, meName]);
 
-  // Phones lock, sockets die, realtime misses what it misses. Coming back to
-  // the foreground refetches everything the channel might have dropped —
-  // that's the whole phone-lock recovery story, and it's enough because every
-  // screen re-derives itself from these rows.
+  // Phones lock, sockets die, realtime misses what it misses. A full refetch
+  // heals everything, because every screen re-derives itself from these rows.
+  const resync = useCallback(async () => {
+    if (!roomId || document.visibilityState !== "visible") return;
+    const { data } = await supabase.from("rooms").select("*").eq("id", roomId);
+    const room = data?.[0] as Room | undefined;
+    if (!room) return; // swept or offline — nothing sensible to show anyway
+    setState((s) => (s.kind === "member" ? { ...s, room } : s));
+    await refreshPlayers(roomId);
+    const { data: opts } = await supabase
+      .from("options")
+      .select("*")
+      .eq("room_id", roomId)
+      .order("created_at");
+    if (opts) setOptions(opts);
+    if (room.mode === "bracket") await refreshMatchups(roomId);
+  }, [roomId, refreshPlayers, refreshMatchups]);
+
+  // Wake-up triggers, plus a slow poll while the game's on: the flip to
+  // `revealed` is the LAST event of a room, so a quietly-dead channel at that
+  // moment has no later event to heal from — only the poll catches it.
+  const phase = state.kind === "member" ? state.room.phase : null;
   useEffect(() => {
     if (!roomId) return;
-    const resync = async () => {
-      if (document.visibilityState !== "visible") return;
-      const { data } = await supabase.from("rooms").select("*").eq("id", roomId);
-      const room = data?.[0] as Room | undefined;
-      if (!room) return; // swept or offline — nothing sensible to show anyway
-      setState((s) => (s.kind === "member" ? { ...s, room } : s));
-      await refreshPlayers(roomId);
-      const { data: opts } = await supabase
-        .from("options")
-        .select("*")
-        .eq("room_id", roomId)
-        .order("created_at");
-      if (opts) setOptions(opts);
-      if (room.mode === "bracket") await refreshMatchups(roomId);
-    };
     document.addEventListener("visibilitychange", resync);
-    return () => document.removeEventListener("visibilitychange", resync);
-  }, [roomId, refreshPlayers, refreshMatchups]);
+    window.addEventListener("focus", resync);
+    window.addEventListener("online", resync);
+    const iv =
+      phase !== "revealed" ? setInterval(resync, 12000) : undefined;
+    return () => {
+      document.removeEventListener("visibilitychange", resync);
+      window.removeEventListener("focus", resync);
+      window.removeEventListener("online", resync);
+      if (iv) clearInterval(iv);
+    };
+  }, [roomId, phase, resync]);
 
   // Host-gone watch: presence says the host's phone left and stayed gone.
   // 20s of absence before anyone gets offered the wheel — a locked phone
@@ -308,7 +320,12 @@ export function RoomClient({ code }: { code: string }) {
   // Everything host-gated stops mattering after the reveal, so the lifeboat
   // only floats before it.
   const rescue = !isHost && hostGone && room.phase !== "revealed" && (
-    <HostRescue accent={room.accent} hostName={host?.name} roomId={room.id} />
+    <HostRescue
+      accent={room.accent}
+      hostName={host?.name}
+      roomId={room.id}
+      onClaimed={resync}
+    />
   );
 
   if (room.phase === "submitting") {
@@ -488,10 +505,12 @@ function HostRescue({
   accent,
   hostName,
   roomId,
+  onClaimed,
 }: {
   accent: string;
   hostName?: string;
   roomId: string;
+  onClaimed: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
   return (
@@ -515,6 +534,9 @@ function HostRescue({
               p_room: roomId,
             });
             if (error) console.error("claim_host:", error.message);
+            // Don't trust the realtime echo to deliver the crown — the room
+            // is already in a "somebody's channel died" situation.
+            else await onClaimed();
             setBusy(false);
           }}
         >
