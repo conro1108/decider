@@ -17,6 +17,7 @@ import {
   type Room,
   type RoomPeek,
 } from "@/lib/supabase";
+import { RevealScreen } from "./RevealScreen";
 import { SubmitScreen } from "./SubmitScreen";
 import { SwipeScreen } from "./SwipeScreen";
 
@@ -266,8 +267,12 @@ export function RoomClient({ code }: { code: string }) {
     );
   }
 
+  if (room.phase === "revealed" && room.mode === "swipe") {
+    return <RevealScreen room={room} players={players} options={options} />;
+  }
+
   if (room.phase !== "lobby") {
-    // Steps 6–7 build these screens; until then, an honest placeholder.
+    // Step 7 builds the bracket screens; until then, an honest placeholder.
     const copy: Record<string, string> = {
       voting: "Voting is on",
       revealed: "The votes are in",

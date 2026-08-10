@@ -30,7 +30,7 @@ which case pick, and log what was picked and why.
 - [x] 3 — Rooms & lobby *(Fable)*
 - [x] 4 — Submission phase *(Fable)*
 - [x] 5 — Swipe deck *(Fable)*
-- [ ] 6 — Results reveal *(Fable choreography, Opus stats)*
+- [x] 6 — Results reveal *(Fable choreography, Opus stats)*
 - [ ] 7 — Bracket mode *(Opus, Fable review)*
 - [ ] 8 — Share polish *(Opus, Fable copy pass)*
 - [ ] 9 — Hardening *(Opus, Fable review)*
@@ -253,6 +253,28 @@ shipped, deviations from this plan, and what the next step needs to know.
   can decide if presence channel broadcast earns its keep) and swipe sounds
   (VISION leaves them optional; nothing here begs for them yet).
 
+- **Step 6 — Results reveal** *(Fable, 2026-08-10 — plan split this
+  Fable/Opus; Connor asked for it in the same Fable session as step 5, so
+  Fable did both halves)*. Shipped `app/r/[code]/RevealScreen.tsx` (mounted
+  from RoomClient's revealed branch, swipe rooms only — the bracket reveal
+  belongs to step 7, so bracket keeps the placeholder) and
+  `components/Confetti.tsx` (dependency-free, rains once, has a kit section).
+  Choreography: drumroll beat held until the swipes have actually loaded,
+  runner-ups pop in last-place-first (stagger capped at 8 rows so a 40-option
+  room doesn't take a minute), winner slams in with confetti, stat rail
+  slides up after. Stats are computed client-side from the now-room-readable
+  swipes; display ranking mirrors the server's winner math but trusts
+  `rooms.winner_option` outright — ties broke server-side, don't re-litigate
+  them. Stat cards live in a snap-scroll rail and each skips itself when
+  empty: Most divisive (mixed verdicts nearest 50/50), Instant chemistry
+  (fastest avg yes), Superlikes (giver → option), Who pitched what
+  (anonymous rooms only — attributed rooms already told you). The winner
+  card carries approval %, super count, pitcher byline, and the logo — step
+  8's OG image should mirror its layout. Verified live: full two-browser
+  room with a contrived split vote (superliked winner, 50/50 runner-up),
+  staged reveal watched on both screens, stat numbers checked against the
+  arranged tally; `shots/reveal-*.png`.
+
 ## Open questions / decisions
 
 Forks the plan doesn't cover, and calls made mid-session that later steps
@@ -269,3 +291,8 @@ should know about.
 - *(step 5)* A failed swipe insert is dropped with only a console error; the
   local deck moves on, and a reload re-deals that card since resume reads the
   DB. Self-healing enough for a toy — revisit in step 9 hardening if at all.
+- *(step 6)* The reveal names superlike givers (the payoff VISION wants), and
+  since swipes go room-readable at reveal, ordinary yes/no votes are
+  queryable too even though the UI never lists them. That's a policy choice
+  inherited from step 2's RLS, restated here so nobody mistakes it for an
+  accident.

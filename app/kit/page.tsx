@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Stamp } from "@/components/Stamp";
 import { Avatar } from "@/components/Avatar";
+import { Confetti } from "@/components/Confetti";
 import { SwipeDeck, type DeckCard } from "@/components/SwipeDeck";
 import type { Verdict } from "@/components/Stamp";
 import { Logo } from "@/components/Logo";
@@ -20,6 +21,18 @@ const DECK_SAMPLES: DeckCard[] = [
   { id: "d3", label: "Movie marathon", pitch: "pajamas mandatory" },
   { id: "d4", label: "Bowling" },
 ];
+
+function ConfettiDemo() {
+  const [burst, setBurst] = useState(0);
+  return (
+    <div>
+      {burst > 0 && <Confetti key={burst} />}
+      <Button variant="ghost" onClick={() => setBurst((b) => b + 1)}>
+        Pop it off
+      </Button>
+    </div>
+  );
+}
 
 /** The real deck (step 5), dealt with sample cards so physics tune here. */
 function DeckDemo() {
@@ -155,6 +168,10 @@ export default function Kit() {
               Maya and 4 friends are here
             </span>
           </Card>
+        </Section>
+
+        <Section title="Confetti — the reveal's showpiece">
+          <ConfettiDemo />
         </Section>
 
         <Section title="Springs">
