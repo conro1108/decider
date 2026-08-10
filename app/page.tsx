@@ -154,7 +154,7 @@ export default function Home() {
               key={label}
               type="button"
               onClick={() => setAnonymous(value)}
-              className={`rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-[5px] px-3 py-1.5 text-xs font-semibold transition-colors ${
                 anonymous === value
                   ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                   : "text-muted"

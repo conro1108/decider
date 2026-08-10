@@ -72,20 +72,39 @@ export default async function OgImage({
           color: INK,
         }}
       >
-        {/* wordmark, printed slightly off register */}
+        {/* the wordmark stamp, printed slightly off register */}
         <div
           style={{
             display: "flex",
             position: "relative",
             transform: "rotate(-2deg)",
-            fontSize: 44,
+            fontSize: 40,
             fontWeight: 800,
+            alignSelf: "flex-start",
           }}
         >
-          <div style={{ position: "absolute", left: 3, top: 3, color: accent }}>
+          <div
+            style={{
+              position: "absolute",
+              left: 3,
+              top: 3,
+              right: -3,
+              bottom: -3,
+              border: `3px solid ${accent}`,
+              borderRadius: 10,
+            }}
+          />
+          <div
+            style={{
+              display: "flex",
+              border: `3px solid ${INK}`,
+              borderRadius: 10,
+              padding: "2px 14px 6px",
+              color: INK,
+            }}
+          >
             decider
           </div>
-          <div style={{ color: INK }}>decider</div>
         </div>
 
         <div

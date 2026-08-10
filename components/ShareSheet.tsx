@@ -67,7 +67,7 @@ export function ShareSheet({
               {code}
             </span>
             {url && (
-              <div className="rounded-2xl border-2 border-ink bg-white p-3">
+              <div className="rounded-[var(--radius-chip)] border-2 border-ink bg-white p-3">
                 <QRCode value={url} size={144} fgColor="#1c180f" bgColor="#ffffff" />
               </div>
             )}

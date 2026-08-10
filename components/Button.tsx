@@ -18,7 +18,7 @@ export function Button({
     "display inline-flex items-center justify-center font-bold select-none cursor-pointer rounded-[var(--radius-chip)] border-2 transition-colors";
   const sizes = {
     md: "px-5 py-2.5 text-base",
-    lg: "px-7 py-4 text-xl rounded-[18px]",
+    lg: "px-7 py-4 text-xl",
   };
   const variants = {
     primary:

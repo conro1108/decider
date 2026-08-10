@@ -44,10 +44,13 @@ one is big, printed, and slightly crooked.
   stable in the DB; the values are riso green, orange, grape, cobalt), each
   paired with a partner ink for misregistration, confetti, and result bars.
   Verdicts are stamp inks: green YES, red NOPE.
-- **Shape**: cards with generous radius (24px), 2px ink borders, and hard
-  offset shadows — a second ink pass slightly off register — instead of
-  glows or blurs. Nothing is lit; everything is printed. Stamps blend
-  multiply so they soak into the paper. Paper-grain noise over everything.
+- **Shape**: tight corners (12px cards, 8px chips — printed matter, not
+  friendly blobs; big radii read "engineering prototype"), 2px ink borders,
+  and hard offset shadows — a second ink pass slightly off register —
+  instead of glows or blurs. Nothing is lit; everything is printed. Stamps
+  blend multiply so they soak into the paper. Paper-grain noise over
+  everything. The wordmark is itself a rubber stamp: bordered, tilted, the
+  room's ink echoing behind it — the same object the app slams on winners.
 - **Motion**: springs, never ease curves, for anything the user touches
   (Framer Motion defaults tuned bouncier). Motion budget is real: transitions
   under 300ms, one showpiece animation per screen, nothing animating idly

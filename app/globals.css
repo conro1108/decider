@@ -15,8 +15,8 @@
   --color-yes: #0d8a44;
   --color-no: #d9291c;
 
-  --radius-card: 24px;
-  --radius-chip: 14px;
+  --radius-card: 12px;
+  --radius-chip: 8px;
 
   --font-display: "Cabinet Grotesk", "Inter", sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;

@@ -1,35 +1,22 @@
 /**
- * The wordmark. Lowercase, tilted, printed slightly off register — the room's
- * ink peeking out from behind the black plate — with a swoosh that underlines
- * the word and flicks up like a checkmark: a decision being made.
+ * The wordmark IS a rubber stamp — the same object the app slams on winning
+ * cards. One contained mark: inked border, tilted, the room's ink echoing
+ * behind it slightly off register. Scales with font-size; em units keep the
+ * frame proportional at every size.
  */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`relative inline-block -rotate-2 ${className}`}>
-      <span className="relative inline-block leading-none">
-        {/* misregistered ink pass */}
-        <span
-          aria-hidden
-          className="display absolute left-[0.05em] top-[0.055em] select-none font-bold text-[var(--accent)]"
-        >
-          decider
-        </span>
-        {/* black plate */}
-        <span className="display relative font-bold text-ink">decider</span>
-      </span>
-      <svg
+    <span
+      className={`relative inline-block -rotate-2 leading-none ${className}`}
+    >
+      {/* the room-ink pass, off register */}
+      <span
         aria-hidden
-        viewBox="0 0 200 36"
-        className="absolute -bottom-[0.34em] left-[-2%] w-[104%]"
-        fill="none"
-      >
-        <path
-          d="M6 16 C 48 30, 118 30, 158 20 C 178 15, 186 10, 194 2"
-          stroke="var(--accent)"
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-      </svg>
+        className="absolute inset-0 translate-x-[0.055em] translate-y-[0.055em] rounded-[0.18em] border-[0.055em] border-[var(--accent)]"
+      />
+      <span className="display relative inline-block rounded-[0.18em] border-[0.055em] border-ink px-[0.3em] pb-[0.12em] pt-[0.08em] font-bold text-ink mix-blend-multiply">
+        decider
+      </span>
     </span>
   );
 }
