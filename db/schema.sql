@@ -249,16 +249,25 @@ returns trigger
 language plpgsql security definer
 set search_path = decider, public
 as $$
+declare
+  affected uuid[];
 begin
-  update decider.matchups
-     set votes_count = (select count(*) from decider.matchup_votes where matchup_id = new.matchup_id)
-   where id = new.matchup_id;
-  return new;
+  -- Cover updates too: the upsert grant technically lets a vote move between
+  -- matchups, and a recount only on insert would leave the old one inflated.
+  affected := case tg_op
+    when 'INSERT' then array[new.matchup_id]
+    when 'DELETE' then array[old.matchup_id]
+    else array[new.matchup_id, old.matchup_id]
+  end;
+  update decider.matchups m
+     set votes_count = (select count(*) from decider.matchup_votes v where v.matchup_id = m.id)
+   where m.id = any (affected);
+  return coalesce(new, old);
 end;
 $$;
 
 create trigger matchup_votes_sync_count
-  after insert on decider.matchup_votes
+  after insert or update or delete on decider.matchup_votes
   for each row execute function decider.sync_vote_count();
 
 -- ---------------------------------------------------------------------------
@@ -469,7 +478,11 @@ begin
     p_question,
     coalesce(p_accent, (array['lime', 'tangerine', 'violet', 'cyan'])[1 + floor(random() * 4)::int]),
     auth.uid(),
-    jsonb_build_object('anonymous', true, 'timer_seconds', 20) || coalesce(p_settings, '{}')
+    -- Sanitize the timer here so a bad value fails the create, not
+    -- start_voting on a room that already has people in it.
+    jsonb_build_object('anonymous', true) || coalesce(p_settings, '{}')
+      || jsonb_build_object('timer_seconds',
+           least(300, greatest(5, coalesce((p_settings->>'timer_seconds')::int, 20))))
   )
   returning * into r;
 
@@ -666,23 +679,24 @@ begin
     return; -- someone beat us to it
   end if;
 
+  -- Readiness is judged on the real vote rows, not the trigger-maintained
+  -- votes_count — that column is a display convenience, not an input.
   select count(*) into total_players from decider.players where room_id = r.id;
-  if m.votes_count < total_players and now() < m.ends_at then
-    return; -- not everyone's in and the clock is still running
-  end if;
-
   select count(*) filter (where choice = 'a'),
          count(*) filter (where choice = 'b')
     into v_a, v_b
   from decider.matchup_votes where matchup_id = m.id;
 
+  if v_a + v_b < total_players and now() < m.ends_at then
+    return; -- not everyone's in and the clock is still running
+  end if;
+
   if v_a = v_b then
     if not m.revoted then
       -- Sudden death: wipe the votes, restart the clock, go again.
-      delete from decider.matchup_votes where matchup_id = m.id;
+      delete from decider.matchup_votes where matchup_id = m.id; -- trigger zeroes votes_count
       update decider.matchups
          set revoted = true,
-             votes_count = 0,
              ends_at = now() + make_interval(secs => decider._timer_seconds(r.id))
        where id = m.id;
     else
@@ -728,7 +742,9 @@ begin
   if m.status <> 'tiebreak' then
     raise exception 'this matchup is not waiting on a tiebreak';
   end if;
-  if p_winner not in (m.option_a, m.option_b) then
+  -- `null not in (a, b)` is NULL, not false — without the explicit check a
+  -- null winner would slip through and wedge the bracket.
+  if p_winner is null or p_winner not in (m.option_a, m.option_b) then
     raise exception 'the winner has to be one of the two options';
   end if;
 

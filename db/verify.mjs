@@ -184,6 +184,9 @@ const b = await check(
   200,
 );
 const broom = b.room;
+expect("the sanitized default timer lands in settings", broom.settings?.timer_seconds === 20);
+await check("a garbage timer_seconds fails the create, not the room later",
+  await rpc(host, "create_room", { p_mode: "bracket", p_question: "x", p_name: "x", p_settings: { timer_seconds: "abc" } }), 400);
 const bguest = await rpc(guest, "join_room", { p_code: broom.code, p_name: "Dana" }).then((r) => r.json());
 await check("host starts bracket voting", await rpc(host, "advance_room", { p_room: broom.id, p_action: "start_voting" }), 204);
 
@@ -242,6 +245,7 @@ final = (await rest(host, `matchups?id=eq.${final.id}`).then((r) => r.json()))[0
 expect("a second tie goes to the captain", final.status === "tiebreak", final.status);
 
 await check("guest cannot make the captain's call", await rpc(guest, "break_tie", { p_matchup: final.id, p_winner: final.option_a }), 400);
+await check("a null winner is rejected, not propagated", await rpc(host, "break_tie", { p_matchup: final.id, p_winner: null }), 400);
 await check("host breaks the tie", await rpc(host, "break_tie", { p_matchup: final.id, p_winner: final.option_a }), 204);
 
 const bdone = (await rest(host, `rooms?id=eq.${broom.id}`).then((r) => r.json()))[0];
