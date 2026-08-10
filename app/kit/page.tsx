@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { ACCENTS, type Accent } from "@/lib/accents";
+import { Button } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { Stamp } from "@/components/Stamp";
+import { Avatar } from "@/components/Avatar";
+import { DemoSwipeCard } from "@/components/DemoSwipeCard";
+import { snap, pop, slam } from "@/lib/motion";
+
+const PLAYERS = ["Maya", "Jules", "Sam", "Priya", "Theo"];
+
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="space-y-5">
+      <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+export default function Kit() {
+  const [accent, setAccent] = useState<Accent>("lime");
+
+  // ?accent=violet lets tools/shot.mjs capture each accent without clicks.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("accent");
+    if (ACCENTS.includes(q as Accent)) setAccent(q as Accent);
+  }, []);
+  const [springKey, setSpringKey] = useState(0);
+
+  return (
+    <main
+      data-accent={accent}
+      className="accent-wash min-h-dvh px-6 py-14 sm:px-12"
+    >
+      <div className="mx-auto max-w-3xl space-y-16">
+        <header className="space-y-2">
+          <h1 className="display text-6xl font-bold">Kit</h1>
+          <p className="text-muted">
+            The pieces everything else is made of. If it looks wrong here, it
+            is wrong everywhere.
+          </p>
+        </header>
+
+        <Section title="Room accent">
+          <div className="flex gap-3">
+            {ACCENTS.map((a) => (
+              <button
+                key={a}
+                data-accent={a}
+                onClick={() => setAccent(a)}
+                className={`h-12 w-12 cursor-pointer rounded-full bg-[var(--accent)] transition-transform hover:scale-110 ${
+                  a === accent
+                    ? "ring-2 ring-ink ring-offset-4 ring-offset-canvas"
+                    : ""
+                }`}
+                aria-label={a}
+              />
+            ))}
+          </div>
+        </Section>
+
+        <Section title="Type">
+          <div className="space-y-3">
+            <p className="display text-[clamp(3rem,8vw,5rem)] font-bold leading-none">
+              Tacos, obviously
+            </p>
+            <p className="display text-3xl font-semibold">
+              Where are we eating?
+            </p>
+            <p className="text-base text-ink">
+              Body text is Inter. Short, warm, a little cheeky.
+            </p>
+            <p className="text-sm text-muted">
+              3 friends are still deciding…
+            </p>
+          </div>
+        </Section>
+
+        <Section title="Buttons">
+          <div className="flex flex-wrap items-center gap-4">
+            <Button size="lg">Start a room</Button>
+            <Button>Close submissions</Button>
+            <Button variant="ghost">Nudge them</Button>
+          </div>
+        </Section>
+
+        <Section title="Swipe card — drag it">
+          <div className="flex justify-center py-4">
+            <DemoSwipeCard label="Karaoke night" />
+          </div>
+        </Section>
+
+        <Section title="Stamps">
+          <div className="flex flex-wrap items-center gap-8 py-2">
+            <Stamp verdict="yes" />
+            <Stamp verdict="no" />
+            <Stamp verdict="super" />
+          </div>
+        </Section>
+
+        <Section title="Presence">
+          <Card className="flex items-center gap-3 p-6">
+            {PLAYERS.map((name, i) => (
+              <Avatar key={name} name={name} delay={i * 0.12} />
+            ))}
+            <span className="ml-2 text-sm text-muted">
+              Maya and 4 friends are here
+            </span>
+          </Card>
+        </Section>
+
+        <Section title="Springs">
+          <div className="flex items-center gap-6">
+            {(
+              [
+                ["snap", snap],
+                ["pop", pop],
+                ["slam", slam],
+              ] as const
+            ).map(([name, spring]) => (
+              <div key={name} className="space-y-2 text-center">
+                <motion.div
+                  key={springKey}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={spring}
+                  className="h-16 w-16 rounded-[var(--radius-chip)] bg-[var(--accent)]"
+                />
+                <p className="text-xs text-muted">{name}</p>
+              </div>
+            ))}
+            <Button variant="ghost" onClick={() => setSpringKey((k) => k + 1)}>
+              Replay
+            </Button>
+          </div>
+        </Section>
+      </div>
+    </main>
+  );
+}

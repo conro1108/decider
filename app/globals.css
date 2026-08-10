@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #0e0e11;
+  --color-surface: #17171c;
+  --color-raised: #1f1f26;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-ink: #f4f4f6;
+  --color-muted: #8f8f9c;
+  --color-yes: #3dff88;
+  --color-no: #ff4d5e;
+
+  --radius-card: 28px;
+  --radius-chip: 14px;
+
+  --font-display: "Clash Display", "Inter", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+/*
+ * Room accents. One per room, set via data-accent on any ancestor.
+ * --accent-ink is the text color that sits ON the accent.
+ */
+:root,
+[data-accent="lime"] {
+  --accent: #c8ff2e;
+  --accent-soft: rgba(200, 255, 46, 0.14);
+  --accent-ink: #0e0e11;
+}
+[data-accent="tangerine"] {
+  --accent: #ff7a1a;
+  --accent-soft: rgba(255, 122, 26, 0.16);
+  --accent-ink: #0e0e11;
+}
+[data-accent="violet"] {
+  --accent: #a06bff;
+  --accent-soft: rgba(160, 107, 255, 0.17);
+  --accent-ink: #0e0e11;
+}
+[data-accent="cyan"] {
+  --accent: #2ee6ff;
+  --accent-soft: rgba(46, 230, 255, 0.14);
+  --accent-ink: #0e0e11;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* A faint radial wash of the room accent behind everything. */
+.accent-wash {
+  background:
+    radial-gradient(120% 90% at 50% -20%, var(--accent-soft), transparent 60%),
+    var(--color-canvas);
+}
+
+/* Paper grain over the canvas so dark mode doesn't read flat. */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}

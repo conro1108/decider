@@ -25,7 +25,7 @@ which case pick, and log what was picked and why.
 
 ## Step ledger
 
-- [ ] 1 — Design system kit *(Fable)* — in progress 2026-08-09
+- [x] 1 — Design system kit *(Fable)*
 - [ ] 2 — Schema + state machine *(Fable)*
 - [ ] 3 — Rooms & lobby *(Opus)*
 - [ ] 4 — Submission phase *(Opus)*
@@ -124,7 +124,27 @@ judged by feel.
 One entry per finished step, appended by the session that did it: what
 shipped, deviations from this plan, and what the next step needs to know.
 
-*(none yet)*
+- **Step 1 — Design system kit** *(Fable, 2026-08-09)*. Shipped the app
+  scaffold (Next 15 App Router + Tailwind v4 + framer-motion, hand-rolled at
+  repo root) and the kit at `/kit`. The system later steps compose: tokens
+  live in `app/globals.css` — colors/radii/fonts in `@theme`, the four room
+  accents as `data-accent` variants setting `--accent`/`--accent-soft`/
+  `--accent-ink`, so re-accenting a subtree is one attribute; the grain
+  overlay is `body.grain`, the accent glow is `.accent-wash`. The three
+  springs are `lib/motion.ts` (`snap`/`pop`/`slam`) — import them, never
+  write inline transitions. Components: `Button`, `Card`/`OptionCard`,
+  `Stamp` (yes/nope/super), `Avatar`, and `DemoSwipeCard` (drag physics
+  placeholder — step 5 owns the real deck). Clash Display loads via a
+  Fontshare `<link>` in `app/layout.tsx`; Inter via `next/font`.
+  Verification: `npm run shot -- "/kit?accent=violet" out.png` screenshots
+  via playwright-core + system Chrome; every visual change should be looked
+  at this way (`?accent=` exists for exactly this). New components get a kit
+  section — if it looks wrong there, it's wrong everywhere. Trap found:
+  reading `window` in a `useState` initializer hydration-mismatches under
+  SSR and the page silently keeps the server value — read URL params in a
+  `useEffect`. Landing page is a placeholder for step 3. Worth a look on a
+  real phone: the lime avatar initials are the lowest-contrast thing in the
+  kit.
 
 ## Open questions / decisions
 
