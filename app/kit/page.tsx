@@ -8,6 +8,7 @@ import { Card } from "@/components/Card";
 import { Stamp } from "@/components/Stamp";
 import { Avatar } from "@/components/Avatar";
 import { DemoSwipeCard } from "@/components/DemoSwipeCard";
+import { Logo } from "@/components/Logo";
 import { snap, pop, slam } from "@/lib/motion";
 
 const PLAYERS = ["Maya", "Jules", "Sam", "Priya", "Theo"];
@@ -71,10 +72,19 @@ export default function Kit() {
           </div>
         </Section>
 
+        <Section title="Logo">
+          <div className="py-6 text-6xl">
+            <Logo />
+          </div>
+        </Section>
+
         <Section title="Type">
           <div className="space-y-3">
-            <p className="display text-[clamp(3rem,8vw,5rem)] font-bold leading-none">
+            <p className="display gradient-text text-[clamp(3rem,8vw,5rem)] font-bold leading-none">
               Tacos, obviously
+            </p>
+            <p className="text-xs text-muted">
+              gradient text: one headline per screen, no more
             </p>
             <p className="display text-3xl font-semibold">
               Where are we eating?

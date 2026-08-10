@@ -144,7 +144,12 @@ shipped, deviations from this plan, and what the next step needs to know.
   SSR and the page silently keeps the server value — read URL params in a
   `useEffect`. Landing page is a placeholder for step 3. Worth a look on a
   real phone: the lime avatar initials are the lowest-contrast thing in the
-  kit.
+  kit. Addendum (same day, Connor's notes): each accent gained a partner hue
+  (`--accent-2`) powering `.gradient-accent`/`.gradient-text` — usage rule
+  is in globals.css: logo, one headline per screen, the super stamp, and
+  nothing else. And `components/Logo.tsx` is the wordmark (gradient face,
+  extrude layer for depth, gradient swoosh underline) — use it wherever the
+  product says its own name.
 
 ## Open questions / decisions
 

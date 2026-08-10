@@ -24,23 +24,42 @@
 :root,
 [data-accent="lime"] {
   --accent: #c8ff2e;
+  --accent-2: #3dffb0;
   --accent-soft: rgba(200, 255, 46, 0.14);
   --accent-ink: #0e0e11;
 }
 [data-accent="tangerine"] {
   --accent: #ff7a1a;
+  --accent-2: #ff3d8a;
   --accent-soft: rgba(255, 122, 26, 0.16);
   --accent-ink: #0e0e11;
 }
 [data-accent="violet"] {
   --accent: #a06bff;
+  --accent-2: #ff6bd6;
   --accent-soft: rgba(160, 107, 255, 0.17);
   --accent-ink: #0e0e11;
 }
 [data-accent="cyan"] {
   --accent: #2ee6ff;
+  --accent-2: #6b8aff;
   --accent-soft: rgba(46, 230, 255, 0.14);
   --accent-ink: #0e0e11;
+}
+
+/*
+ * THE gradient — accent to its partner hue. Used sparingly: the logo,
+ * gradient text on one headline per screen, the super stamp. Not buttons,
+ * not backgrounds.
+ */
+.gradient-accent {
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+}
+.gradient-text {
+  background: linear-gradient(110deg, var(--accent) 20%, var(--accent-2) 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 body {
