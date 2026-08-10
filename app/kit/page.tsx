@@ -80,11 +80,8 @@ export default function Kit() {
 
         <Section title="Type">
           <div className="space-y-3">
-            <p className="display gradient-text text-[clamp(3rem,8vw,5rem)] font-bold leading-none">
+            <p className="display text-[clamp(3rem,8vw,5rem)] font-bold leading-none">
               Tacos, obviously
-            </p>
-            <p className="text-xs text-muted">
-              gradient text: one headline per screen, no more
             </p>
             <p className="display text-3xl font-semibold">
               Where are we eating?
@@ -108,7 +105,10 @@ export default function Kit() {
 
         <Section title="Swipe card — drag it">
           <div className="flex justify-center py-4">
-            <DemoSwipeCard label="Karaoke night" />
+            <DemoSwipeCard
+              label="Karaoke night"
+              pitch="you, a mic, and ABBA. think about it."
+            />
           </div>
         </Section>
 

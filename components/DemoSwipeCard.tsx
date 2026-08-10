@@ -16,7 +16,13 @@ import { snap } from "@/lib/motion";
  * (step 5) owns commit/fly-off; this exists so the physics have a home
  * to be tuned in from day one.
  */
-export function DemoSwipeCard({ label }: { label: string }) {
+export function DemoSwipeCard({
+  label,
+  pitch,
+}: {
+  label: string;
+  pitch?: string;
+}) {
   const x = useMotionValue(0);
   const rotate = useTransform(x, [-200, 200], [-12, 12]);
   const yesOpacity = useTransform(x, [40, 140], [0, 1]);
@@ -30,7 +36,7 @@ export function DemoSwipeCard({ label }: { label: string }) {
       onDragEnd={() => animate(x, 0, snap)}
       className="relative w-64 cursor-grab touch-none active:cursor-grabbing"
     >
-      <OptionCard label={label} />
+      <OptionCard label={label} pitch={pitch} />
       <motion.div
         style={{ opacity: yesOpacity }}
         className="pointer-events-none absolute left-4 top-6"

@@ -60,8 +60,8 @@ rooms        id, code (short, unique), mode, question, phase, accent,
              host_id (uuid → auth.users), settings jsonb, created_at
 players      id, room_id, user_id (uuid → auth.users), name, joined_at,
              done_voting bool
-options      id, room_id, label, submitted_by (player_id, nullable),
-             created_at
+options      id, room_id, label, pitch (nullable), submitted_by
+             (player_id, nullable), created_at
 swipes       player_id, option_id, verdict (yes/no/super), latency_ms,
              pk (player_id, option_id)
 matchups     id, room_id, round, slot, option_a, option_b, winner,
@@ -97,8 +97,9 @@ Ordered so every step ends with something usable. Each is one work session.
 3. **Rooms & lobby — Opus.** Create/join flows, anonymous auth, presence,
    share sheet (short link, code, QR). Composes the kit and the schema;
    well-specified by VISION.md.
-4. **Submission phase — Opus.** The "pitch an idea" input, realtime card
-   stack, anonymous/attributed toggle, host close.
+4. **Submission phase — Opus.** The "pitch an idea" input with the optional
+   one-line pitch field, realtime card stack, anonymous/attributed toggle,
+   host close.
 5. **Swipe deck — Fable.** Gesture physics, card tilt, stamps, superlike,
    the done/waiting spectator state. The make-or-break screen; budget real
    tuning time.
@@ -145,11 +146,14 @@ shipped, deviations from this plan, and what the next step needs to know.
   `useEffect`. Landing page is a placeholder for step 3. Worth a look on a
   real phone: the lime avatar initials are the lowest-contrast thing in the
   kit. Addendum (same day, Connor's notes): each accent gained a partner hue
-  (`--accent-2`) powering `.gradient-accent`/`.gradient-text` — usage rule
-  is in globals.css: logo, one headline per screen, the super stamp, and
-  nothing else. And `components/Logo.tsx` is the wordmark (gradient face,
-  extrude layer for depth, gradient swoosh underline) — use it wherever the
-  product says its own name.
+  (`--accent-2`); the gradient's home is the `.accent-wash` background
+  (accent from the top, partner hue from the bottom corner) plus the logo
+  and super stamp — never copy. `components/Logo.tsx` is the wordmark
+  (gradient face, extrude layer for depth, gradient swoosh underline) — use
+  it wherever the product says its own name. Display face is **Cabinet
+  Grotesk** (Clash Display read too goofy). `OptionCard` takes an optional
+  `pitch` — the proposer's one-liner, quoted small under the label — which
+  step 2 carries as `options.pitch` and step 4 collects.
 
 ## Open questions / decisions
 

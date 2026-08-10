@@ -20,21 +20,29 @@ export function Card({
   );
 }
 
-/** An option, rendered the way options render everywhere: HUGE. */
+/**
+ * An option, rendered the way options render everywhere: label HUGE,
+ * and — if the proposer made their case — the pitch small beneath it.
+ */
 export function OptionCard({
   label,
+  pitch,
   className = "",
 }: {
   label: string;
+  pitch?: string;
   className?: string;
 }) {
   return (
     <Card
-      className={`flex aspect-[3/4] w-full items-center justify-center p-8 text-center ${className}`}
+      className={`flex aspect-[3/4] w-full flex-col items-center justify-center gap-4 p-8 text-center ${className}`}
     >
-      <span className="display text-[clamp(2rem,9vw,3.5rem)] font-semibold leading-[1.05]">
+      <span className="display text-[clamp(2rem,9vw,3.5rem)] font-bold leading-[1.05]">
         {label}
       </span>
+      {pitch && (
+        <span className="text-sm leading-snug text-muted">“{pitch}”</span>
+      )}
     </Card>
   );
 }

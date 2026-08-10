@@ -33,8 +33,9 @@ Working name for the visual system: **"Loud minimalism."** Very few elements
 on screen, but each one is big and confident.
 
 - **Type**: a characterful display face for headings and option names —
-  Clash Display or Cabinet Grotesk (Fontshare, free) — paired with Inter for
-  UI text. Option names render HUGE. Type *is* the interface.
+  **Cabinet Grotesk** (Fontshare, free; Clash Display was tried and read too
+  goofy) — paired with Inter for UI text. Option names render HUGE. Type
+  *is* the interface.
 - **Color**: near-black canvas (`#0E0E11`-ish), one electric accent per room
   (assigned from a small palette — lime, tangerine, violet, cyan — so each
   room feels like its own event). Accent drives gradients, glows, and the
@@ -70,8 +71,11 @@ while you wait.
 
 ### Submission phase (swipe mode, or bracket without pre-seeded options)
 
-A single big input: "Pitch an idea." Submissions appear to everyone in real
-time as cards stacking up, attributed or anonymous (host's choice —
+A single big input: "Pitch an idea," with an optional second line to make
+your case ("why though?") — a one-sentence pitch that rides on the card
+through voting, small and quoted under the big label. Submissions appear to
+everyone in real time as cards stacking up, attributed or anonymous (host's
+choice —
 **default anonymous**; it keeps voting honest and the "who submitted THAT"
 reveal at the end is a payoff). Host hits "Close submissions" when ready.
 

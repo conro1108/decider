@@ -13,7 +13,7 @@
   --radius-card: 28px;
   --radius-chip: 14px;
 
-  --font-display: "Clash Display", "Inter", sans-serif;
+  --font-display: "Cabinet Grotesk", "Inter", sans-serif;
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
@@ -48,9 +48,8 @@
 }
 
 /*
- * THE gradient — accent to its partner hue. Used sparingly: the logo,
- * gradient text on one headline per screen, the super stamp. Not buttons,
- * not backgrounds.
+ * The accent pair as a fill. Used sparingly: the logo, the super stamp.
+ * Body copy and headlines stay ink — the gradient's home is .accent-wash.
  */
 .gradient-accent {
   background: linear-gradient(120deg, var(--accent), var(--accent-2));
@@ -70,10 +69,19 @@ body {
   min-height: 100dvh;
 }
 
-/* A faint radial wash of the room accent behind everything. */
+/*
+ * THE background: a tasteful two-hue gradient — accent glowing in from the
+ * top, its partner hue breathing in from the bottom corner, both barely
+ * above black. Gradients live here and in the logo, not in copy.
+ */
 .accent-wash {
   background:
     radial-gradient(120% 90% at 50% -20%, var(--accent-soft), transparent 60%),
+    radial-gradient(
+      90% 70% at 105% 105%,
+      color-mix(in srgb, var(--accent-2) 11%, transparent),
+      transparent 60%
+    ),
     var(--color-canvas);
 }
 
