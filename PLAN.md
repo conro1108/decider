@@ -32,7 +32,7 @@ which case pick, and log what was picked and why.
 - [x] 5 — Swipe deck *(Fable)*
 - [x] 6 — Results reveal *(Fable choreography, Opus stats)*
 - [x] 7 — Bracket mode *(Fable)*
-- [ ] 8 — Share polish *(Opus, Fable copy pass)*
+- [x] 8 — Share polish *(Fable)*
 - [ ] 9 — Hardening *(Opus, Fable review)*
 
 ## Architecture
@@ -300,6 +300,25 @@ shipped, deviations from this plan, and what the next step needs to know.
   screens); `shots/bracket-*.png`. Not exercised end-to-end: byes (server
   logic is verify.mjs-covered; the "gets a bye" UI shows in the kit and the
   seeding intro handles odd counts).
+
+- **Step 8 — Share polish** *(Fable, 2026-08-10)*. Shipped
+  `app/r/[code]/opengraph-image.tsx` — one dynamic OG image covering both
+  halves of the growth loop: mid-game links sell the question ("You've been
+  summoned to settle"), revealed links spoil the winner on purpose — plus
+  `generateMetadata` on the room page for matching unfurl title/description.
+  `peek_room` now returns the winner label once revealed (pushed, verify
+  green); `lib/peek.ts` is the server-side peek (raw PostgREST fetch — note
+  the `Content-Profile: decider` header, without which PostgREST silently
+  looks in `public` and you get the fallback card). Cabinet Grotesk TTFs
+  live in `lib/fonts/` for satori, which renders from scratch — the accent
+  hexes are restated in the OG file and must track globals.css. Satori traps
+  found: no `undefined` style values (crashes with a cryptic `.trim` error),
+  and woff2 is unsupported (hence the TTFs). Copy pass: swept every
+  user-facing string (`shots/og-invite.png`, `shots/og-revealed.png` for the
+  images); no rewrites needed — each screen was already written in the
+  VISION voice as it was built, so the "Fable copy pass" was
+  done-by-construction. Not built: a landing-page OG image (the room link is
+  the growth loop, the homepage isn't).
 
 ## Open questions / decisions
 

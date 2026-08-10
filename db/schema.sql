@@ -500,7 +500,9 @@ end;
 $$;
 
 -- What the join screen shows before you're a member. definer: the caller has
--- no select policy on the room yet, and that's the point.
+-- no select policy on the room yet, and that's the point. The winner label
+-- rides along once revealed — the OG image on the result link is the growth
+-- loop, so it's public to anyone holding the code by design.
 create function decider.peek_room(p_code text)
 returns jsonb
 language sql stable security definer
@@ -511,7 +513,10 @@ as $$
     'mode', r.mode,
     'accent', r.accent,
     'phase', r.phase,
-    'players', (select count(*) from decider.players p where p.room_id = r.id)
+    'players', (select count(*) from decider.players p where p.room_id = r.id),
+    'winner', case when r.phase = 'revealed'
+      then (select o.label from decider.options o where o.id = r.winner_option)
+    end
   )
   from decider.rooms r
   where r.code = upper(trim(p_code));

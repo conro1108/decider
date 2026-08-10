@@ -83,6 +83,7 @@ export type RoomPeek = {
   accent: Accent;
   phase: Phase;
   players: number;
+  winner: string | null; // label, only once revealed
 };
 
 /** Every room gets a mascot — derived from the code so everyone sees the same one. */
