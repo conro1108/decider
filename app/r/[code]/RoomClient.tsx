@@ -18,6 +18,7 @@ import {
   type RoomPeek,
 } from "@/lib/supabase";
 import { SubmitScreen } from "./SubmitScreen";
+import { SwipeScreen } from "./SwipeScreen";
 
 const NAME_IDEAS = [
   "Snack Captain",
@@ -251,8 +252,22 @@ export function RoomClient({ code }: { code: string }) {
     );
   }
 
+  if (room.phase === "voting" && room.mode === "swipe") {
+    return (
+      <SwipeScreen
+        room={room}
+        me={me}
+        players={players}
+        options={options}
+        online={online}
+        onHostAction={hostAction}
+        hostError={hostError}
+      />
+    );
+  }
+
   if (room.phase !== "lobby") {
-    // Steps 5–6 build these screens; until then, an honest placeholder.
+    // Steps 6–7 build these screens; until then, an honest placeholder.
     const copy: Record<string, string> = {
       voting: "Voting is on",
       revealed: "The votes are in",

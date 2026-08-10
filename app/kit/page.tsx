@@ -7,11 +7,42 @@ import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Stamp } from "@/components/Stamp";
 import { Avatar } from "@/components/Avatar";
-import { DemoSwipeCard } from "@/components/DemoSwipeCard";
+import { SwipeDeck, type DeckCard } from "@/components/SwipeDeck";
+import type { Verdict } from "@/components/Stamp";
 import { Logo } from "@/components/Logo";
 import { snap, pop, slam } from "@/lib/motion";
 
 const PLAYERS = ["Maya", "Jules", "Sam", "Priya", "Theo"];
+
+const DECK_SAMPLES: DeckCard[] = [
+  { id: "d1", label: "Karaoke night", pitch: "you, a mic, and ABBA. think about it." },
+  { id: "d2", label: "Tacos, obviously" },
+  { id: "d3", label: "Movie marathon", pitch: "pajamas mandatory" },
+  { id: "d4", label: "Bowling" },
+];
+
+/** The real deck (step 5), dealt with sample cards so physics tune here. */
+function DeckDemo() {
+  const [gone, setGone] = useState<Record<string, Verdict>>({});
+  const cards = DECK_SAMPLES.filter((c) => !(c.id in gone));
+  return (
+    <div className="mx-auto w-72 py-4">
+      <SwipeDeck
+        cards={cards}
+        superAvailable={!Object.values(gone).includes("super")}
+        onVerdict={(id, v) => setGone((g) => ({ ...g, [id]: v }))}
+        empty={
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+            <p className="text-muted">That’s the deck.</p>
+            <Button variant="ghost" onClick={() => setGone({})}>
+              Deal again
+            </Button>
+          </div>
+        }
+      />
+    </div>
+  );
+}
 
 function Section({
   title,
@@ -103,13 +134,8 @@ export default function Kit() {
           </div>
         </Section>
 
-        <Section title="Swipe card — drag it">
-          <div className="flex justify-center py-4">
-            <DemoSwipeCard
-              label="Karaoke night"
-              pitch="you, a mic, and ABBA. think about it."
-            />
-          </div>
+        <Section title="Swipe deck — deal yourself in">
+          <DeckDemo />
         </Section>
 
         <Section title="Stamps">

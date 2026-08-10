@@ -29,7 +29,7 @@ which case pick, and log what was picked and why.
 - [x] 2 — Schema + state machine *(Fable)*
 - [x] 3 — Rooms & lobby *(Fable)*
 - [x] 4 — Submission phase *(Fable)*
-- [ ] 5 — Swipe deck *(Fable)*
+- [x] 5 — Swipe deck *(Fable)*
 - [ ] 6 — Results reveal *(Fable choreography, Opus stats)*
 - [ ] 7 — Bracket mode *(Opus, Fable review)*
 - [ ] 8 — Share polish *(Opus, Fable copy pass)*
@@ -227,6 +227,32 @@ shipped, deviations from this plan, and what the next step needs to know.
   flow: open pitches → both pitch → cards cross over realtime → close →
   voting placeholder flips live; `shots/submit-*.png`.
 
+- **Step 5 — Swipe deck** *(Fable, 2026-08-10)*. Shipped
+  `components/SwipeDeck.tsx` — the real deck, pure UI: remaining cards in,
+  verdicts + per-card think time out — and `app/r/[code]/SwipeScreen.tsx`,
+  mounted from RoomClient's voting branch (swipe mode only; bracket keeps the
+  placeholder for step 7). The physics, for whoever tunes them next: commit =
+  drag distance + same-direction velocity (`COMMIT = 130`; an opposite-sign
+  fling *subtracts*, so dragging far out and throwing it back cancels);
+  diagonal drags resolve by vertical dominance so one intent shows at a time;
+  up is the superlike and goes dead (constraint + no stamp) once spent. A
+  committed card becomes a detached "flyer" that carries the drag's momentum
+  offscreen while the next card is live immediately — fast swipers never wait
+  on an animation. Cards behind are face-down so "one card at a time" stays
+  true. NOPE / OH YES / YES pills drive the same flight paths (and make
+  playwright verification easy). The kit's swipe section now deals the real
+  deck; DemoSwipeCard is deleted. Screen side: past swipes are fetched on
+  mount so reload resumes mid-deck; empty deck calls `mark_done` with 3
+  retries — a transiently dropped call strands the whole room (hit once live
+  in testing) since the last player out triggers the reveal. Done state is
+  the spectator sport: bobbing avatars + presence dots for who's still
+  deciding, host gets "Call it — reveal now" (`finish_voting`). Verified via
+  kit drag script and a two-browser flow (drag + buttons + superlike → done/
+  waiting → last-done flips both screens to revealed over realtime);
+  `shots/swipe-*.png`. Not built: host "nudge" (no channel for it — step 9
+  can decide if presence channel broadcast earns its keep) and swipe sounds
+  (VISION leaves them optional; nothing here begs for them yet).
+
 ## Open questions / decisions
 
 Forks the plan doesn't cover, and calls made mid-session that later steps
@@ -240,3 +266,6 @@ should know about.
   counts for bracket; step 9 can revisit if it feels bad in practice.
 - *(step 2)* Swipe requires ≥1 option to start, bracket ≥2. The 1-option
   swipe room is step 9's edge case; the schema allows it.
+- *(step 5)* A failed swipe insert is dropped with only a console error; the
+  local deck moves on, and a reload re-deals that card since resume reads the
+  DB. Self-healing enough for a toy — revisit in step 9 hardening if at all.
