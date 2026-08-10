@@ -26,7 +26,7 @@ which case pick, and log what was picked and why.
 ## Step ledger
 
 - [x] 1 — Design system kit *(Fable)*
-- [ ] 2 — Schema + state machine *(Fable)*
+- [x] 2 — Schema + state machine *(Fable)*
 - [ ] 3 — Rooms & lobby *(Opus)*
 - [ ] 4 — Submission phase *(Opus)*
 - [ ] 5 — Swipe deck *(Fable)*
@@ -155,9 +155,43 @@ shipped, deviations from this plan, and what the next step needs to know.
   `pitch` — the proposer's one-liner, quoted small under the label — which
   step 2 carries as `options.pitch` and step 4 collects.
 
+- **Step 2 — Schema + state machine** *(Fable, 2026-08-09)*. Shipped
+  `db/schema.sql` (pushed and live, `decider` schema exposed in PostgREST),
+  `db/push.mjs`, and `db/verify.mjs` — the step's test harness, 51 live
+  checks, all passing (`npm run db:verify` after any schema change). The API
+  step 3+ builds on: RPCs `create_room(p_mode, p_question, p_name,
+  p_accent?, p_options?, p_settings?)` (accent randomized if null; returns
+  `{room, player}` jsonb), `peek_room(code)` for the join screen,
+  `join_room(code, name)` (idempotent on rejoin — phone-lock recovery),
+  `advance_room(room, action)` with host actions `open_submissions` /
+  `start_voting` / `finish_voting` / `extend_timer`, `mark_done(room)` for
+  swipe (last player out flips the reveal), `advance_matchup(matchup)`
+  (any member, any time — silent no-op unless the matchup is live and ready,
+  so clients can spam it on timer end and votes_count), `break_tie(matchup,
+  winner)`. Clients' only raw writes: own `options` insert (submitting), own
+  `swipes` insert (voting), own `matchup_votes` upsert (live matchup) — all
+  else via RPC; rooms/matchups are read-only. Realtime is published on
+  rooms/players/options/matchups, NOT matchup_votes — watch
+  `matchups.votes_count` for "all votes in". Swipes are self-only until
+  `phase = 'revealed'`, then room-readable for stats. Winner math (swipe):
+  approvals desc, supers desc, avg yes-latency asc, created_at. Deviations
+  from plan: added `rooms.winner_option` (reveal + OG image want it
+  server-computed), matchups gained `revoted`/`votes_a`/`votes_b`/
+  `votes_count`, and it's a handful of focused RPCs rather than literally
+  one. Trap found: PostgREST upsert needs table-wide UPDATE grant (it
+  rewrites every body column), so the update policy must be as strict as the
+  insert one — don't "fix" a 42501 by widening the grant without that.
+
 ## Open questions / decisions
 
 Forks the plan doesn't cover, and calls made mid-session that later steps
 should know about.
 
-*(none yet)*
+- *(step 2)* Option attribution (`options.submitted_by`) is hidden by the UI
+  until reveal, not by the database — a dev-tools user can peek early.
+  Judged fine for a toy; revisit only if it ever matters.
+- *(step 2)* Late joins are closed once voting starts (rejoin always works).
+  Mid-vote joining breaks "everyone's done" math for swipe and matchup vote
+  counts for bracket; step 9 can revisit if it feels bad in practice.
+- *(step 2)* Swipe requires ≥1 option to start, bracket ≥2. The 1-option
+  swipe room is step 9's edge case; the schema allows it.

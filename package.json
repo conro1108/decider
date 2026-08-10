@@ -6,9 +6,12 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "shot": "node tools/shot.mjs"
+    "shot": "node tools/shot.mjs",
+    "db:push": "node db/push.mjs db/schema.sql",
+    "db:verify": "node db/verify.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.112.2",
     "framer-motion": "^12.23.0",
     "next": "^15.4.5",
     "react": "^19.1.0",
