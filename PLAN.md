@@ -1,6 +1,39 @@
 # Decider — Implementation Plan
 
-Product/design intent lives in `VISION.md`. This is the build plan.
+Product/design intent lives in `VISION.md`. This is the build plan and the
+project-management source of truth: the ledger says where things stand, the
+completion log is the shared memory between work sessions.
+
+## How this plan runs
+
+Connor kicks off each unit of work ("start the next step", possibly with
+extra direction). The session then:
+
+1. Reads `VISION.md`, this plan, the **Step ledger**, and the completion-log
+   entries of finished steps — that's where earlier sessions left things the
+   plan doesn't know.
+2. Flips its ledger line to `in progress` and does the work.
+3. **Writes back before it's done**: flips the ledger line to done, appends a
+   Completion-log entry (what shipped, deviations from this plan, what the
+   next step needs to know — a few honest lines, not a changelog), logs any
+   Open Questions / Decisions, and commits. A step whose write-back isn't
+   committed is not complete, no matter what the code does.
+
+When a session hits a fork this plan doesn't cover, it logs it under Open
+Questions rather than silently picking — unless waiting would block, in
+which case pick, and log what was picked and why.
+
+## Step ledger
+
+- [ ] 1 — Design system kit *(Fable)*
+- [ ] 2 — Schema + state machine *(Fable)*
+- [ ] 3 — Rooms & lobby *(Opus)*
+- [ ] 4 — Submission phase *(Opus)*
+- [ ] 5 — Swipe deck *(Fable)*
+- [ ] 6 — Results reveal *(Fable choreography, Opus stats)*
+- [ ] 7 — Bracket mode *(Opus, Fable review)*
+- [ ] 8 — Share polish *(Opus, Fable copy pass)*
+- [ ] 9 — Hardening *(Opus, Fable review)*
 
 ## Architecture
 
@@ -85,3 +118,17 @@ Ordered so every step ends with something usable. Each is one work session.
 Testing per house style: the step-2 harness covers phase transitions,
 bracket advancement, ties, and winner math. UI stays test-free; it gets
 judged by feel.
+
+## Completion log
+
+One entry per finished step, appended by the session that did it: what
+shipped, deviations from this plan, and what the next step needs to know.
+
+*(none yet)*
+
+## Open questions / decisions
+
+Forks the plan doesn't cover, and calls made mid-session that later steps
+should know about.
+
+*(none yet)*
