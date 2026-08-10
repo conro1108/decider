@@ -27,7 +27,7 @@ which case pick, and log what was picked and why.
 
 - [x] 1 — Design system kit *(Fable)*
 - [x] 2 — Schema + state machine *(Fable)*
-- [ ] 3 — Rooms & lobby *(Opus)*
+- [x] 3 — Rooms & lobby *(Fable)*
 - [ ] 4 — Submission phase *(Opus)*
 - [ ] 5 — Swipe deck *(Fable)*
 - [ ] 6 — Results reveal *(Fable choreography, Opus stats)*
@@ -181,6 +181,31 @@ shipped, deviations from this plan, and what the next step needs to know.
   one. Trap found: PostgREST upsert needs table-wide UPDATE grant (it
   rewrites every body column), so the update policy must be as strict as the
   insert one — don't "fix" a 42501 by widening the grant without that.
+
+- **Step 3 — Rooms & lobby** *(Fable, 2026-08-10 — plan said Opus; Connor
+  kicked it off in a Fable session, so Fable built it)*. Shipped the create
+  form as the landing page (mode cards, question, optional seeded options,
+  "got a code?" fast path), `/r/[code]` (join gate → lobby), and the share
+  sheet (big code, QR via new dep `react-qr-code`, native share/copy —
+  auto-opens for a host alone in a fresh room). What step 4 builds on:
+  `lib/supabase.ts` is the browser client (`decider` schema) + invisible
+  `ensureSignedIn()` + the `Room`/`Player` types + `roomMascot(code)`;
+  `app/r/[code]/RoomClient.tsx` owns the whole in-room lifecycle — it already
+  subscribes to postgres_changes on rooms/players/options and runs the
+  presence channel (online dot on avatars), and its `phase !== 'lobby'`
+  branch is the placeholder steps 4–6 replace with real screens, so new
+  phases mount inside RoomClient rather than new routes. Host controls call
+  `advance_room`; with seeded options the lobby offers both "Start voting"
+  and "Take more pitches first". Membership detection is a plain RLS-scoped
+  `select rooms by code` (only members see rows) — no RPC needed on reload.
+  `.env.local` (gitignored) carries `NEXT_PUBLIC_SUPABASE_URL` /
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, generated from
+  `~/projects/.supabase.env`; regenerate with the printf one-liner if lost.
+  Verification: a two-context playwright script drove create → auto-open
+  share sheet → second browser joins → roster pop-in over realtime → host
+  `start_voting` → friend's screen flips live; screenshots in `shots/`.
+  Not built (deliberately): lobby rename UI (the grant exists), landing-page
+  anonymous/timer settings (defaults fine until step 4 needs the toggle).
 
 ## Open questions / decisions
 
