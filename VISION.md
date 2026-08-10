@@ -1,8 +1,8 @@
-# Decider — Design & Implementation Plan
+# Decider — Vision & Design
 
-The README covers *what* it does. This doc covers how it should feel, look,
-and get built. Guiding conviction: **the mechanics are trivial; the product is
-the feel.** Every decision below is judged by "does this make the 30 seconds a
+The README covers *what* it does. This doc covers how it should feel and
+look. Guiding conviction: **the mechanics are trivial; the product is the
+feel.** Every decision below is judged by "does this make the 30 seconds a
 participant spends in the app feel great."
 
 ## Vision
@@ -112,81 +112,9 @@ Winner card is share-optimized (looks great screenshotted) plus a dynamic OG
 image on the result URL so pasting the link into the group chat shows the
 winner. That's the growth loop.
 
-## Architecture
-
-**Stack: Next.js (App Router) on Vercel + Supabase (Postgres, Realtime,
-anonymous auth). No standalone server.**
-
-Reasoning:
-
-- Next.js over static Vite because dynamic OG images for invites/results and
-  short-link routes want a server runtime, and Vercel makes that free.
-- All multiplayer state lives in Postgres; clients subscribe via Supabase
-  Realtime (`postgres_changes` on the room's rows). Presence (who's here,
-  who's done swiping) uses Realtime presence channels.
-- Phase transitions and vote tallying run through **one Postgres RPC**
-  (`security definer` function) rather than client-side writes — the state
-  machine (lobby → submitting → voting → revealed, plus bracket matchup
-  advancement) must be enforced server-side or two clients will race it.
-  Edge functions stay in reserve for anything that needs secrets (none yet).
-- The bracket matchup timer is client-rendered from a `matchup.ends_at`
-  timestamp; actual advancement only happens via the RPC (host client or
-  any client can trigger "close matchup" once conditions are met — the RPC
-  is idempotent, so races are harmless).
-
-### Data model (`decider` schema, RLS on everything)
-
-```
-rooms        id, code (short, unique), mode, question, phase, accent,
-             host_id (uuid → auth.users), settings jsonb, created_at
-players      id, room_id, user_id (uuid → auth.users), name, joined_at,
-             done_voting bool
-options      id, room_id, label, submitted_by (player_id, nullable),
-             created_at
-swipes       player_id, option_id, verdict (yes/no/super), latency_ms,
-             pk (player_id, option_id)
-matchups     id, room_id, round, slot, option_a, option_b, winner,
-             ends_at, status
-matchup_votes player_id, matchup_id, choice, pk (player_id, matchup_id)
-```
-
-RLS: reads scoped to rooms you're a player in (or open-by-code for join
-flow); writes only via your own player row; phase-sensitive writes (votes,
-options) checked against `rooms.phase` in the policy. Host-only actions
-enforced in the RPC.
-
-Rooms are ephemeral — a cleanup job (pg_cron) deletes rooms older than ~7
-days. Results URLs work until then; that's fine for a toy.
-
-## Implementation plan
-
-Ordered so every phase ends with something usable end-to-end.
-
-1. **Skeleton + design system.** Next.js scaffold, fonts, tokens (accents,
-   radii, springs), the card component, the stamp, the button. Build the
-   design language first as a small kit page — everything after composes it.
-2. **Rooms + realtime lobby.** Schema push, create/join flow, anonymous
-   auth, presence in the lobby, share sheet with QR + short code. This is
-   the multiplayer spine; both modes hang off it.
-3. **Swipe mode end-to-end.** Submissions → swipe deck (gesture physics get
-   real tuning time here — this is the make-or-break screen) → done/waiting
-   state → results reveal with stats. Ship and use it with a real group.
-4. **Bracket mode.** Seeding animation, synchronous matchup screen, timer,
-   advancement RPC, bracket overview, bracket-flavored results.
-5. **Share polish.** Dynamic OG images for invite + results, screenshot-
-   perfect winner card, copy pass over every string.
-6. **Hardening.** Reconnect behavior (phone lock mid-vote must resume
-   cleanly — this is the most likely real-world failure), host-migration
-   if the host bails, empty/edge states (1 option, 1 player, 40 options).
-
-Testing per house style: a small harness around the state machine and tally
-RPCs (the only real logic — phase transitions, bracket advancement, tie
-handling, winner math). UI stays test-free; it gets judged by feel.
-
-## Open questions (deliberately deferred)
+## Deliberately out of scope
 
 - Sound design (tiny thock on swipe, sting on reveal) — additive, decide
-  during phase 3 tuning.
+  during swipe tuning.
 - Ranked results / "top 3" mode for swipe — wait until real usage asks.
-- Persistent groups / history — explicitly out of scope; ephemerality is a
-  feature.
+- Persistent groups / history — ephemerality is a feature.

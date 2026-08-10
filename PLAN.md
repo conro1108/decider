@@ -1,0 +1,87 @@
+# Decider — Implementation Plan
+
+Product/design intent lives in `VISION.md`. This is the build plan.
+
+## Architecture
+
+**Stack: Next.js (App Router) on Vercel + Supabase (Postgres, Realtime,
+anonymous auth). No standalone server.**
+
+- Next.js over static Vite because dynamic OG images for invites/results and
+  short-link routes want a server runtime, and Vercel makes that free.
+- All multiplayer state lives in Postgres; clients subscribe via Supabase
+  Realtime (`postgres_changes` on the room's rows). Presence (who's here,
+  who's done swiping) uses Realtime presence channels.
+- Phase transitions and vote tallying run through **one Postgres RPC**
+  (`security definer` function) rather than client-side writes — the state
+  machine (lobby → submitting → voting → revealed, plus bracket matchup
+  advancement) must be enforced server-side or two clients will race it.
+- The bracket matchup timer is client-rendered from a `matchup.ends_at`
+  timestamp; advancement only happens via the RPC, which is idempotent so
+  any client can trigger it and races are harmless.
+
+### Data model (`decider` schema, RLS on everything)
+
+```
+rooms        id, code (short, unique), mode, question, phase, accent,
+             host_id (uuid → auth.users), settings jsonb, created_at
+players      id, room_id, user_id (uuid → auth.users), name, joined_at,
+             done_voting bool
+options      id, room_id, label, submitted_by (player_id, nullable),
+             created_at
+swipes       player_id, option_id, verdict (yes/no/super), latency_ms,
+             pk (player_id, option_id)
+matchups     id, room_id, round, slot, option_a, option_b, winner,
+             ends_at, status
+matchup_votes player_id, matchup_id, choice, pk (player_id, matchup_id)
+```
+
+RLS: reads scoped to rooms you're a player in (or open-by-code for join
+flow); writes only via your own player row; phase-sensitive writes checked
+against `rooms.phase` in the policy. Host-only actions enforced in the RPC.
+
+Rooms are ephemeral — pg_cron deletes rooms older than ~7 days.
+
+## Model assignment
+
+Rule of thumb: **Fable owns taste and correctness-under-concurrency; Opus
+owns well-specified implementation.** Anywhere Opus builds on Fable's
+foundations, Fable reviews at the merge point rather than pairing along the
+way.
+
+## Steps
+
+Ordered so every step ends with something usable. Each is one work session.
+
+1. **Design system kit — Fable.** Scaffold Next.js, fonts, tokens (accents,
+   radii, spring presets), and the core components — card, stamp, button,
+   avatar — on a `/kit` page. Everything after composes this kit, so taste
+   gets locked here.
+2. **Schema + state machine — Fable.** `db/schema.sql` (tables above, RLS,
+   the phase/advancement RPC, tie handling, winner math) plus the test
+   harness around it. This is the only real logic in the app and the only
+   place a race can corrupt a room.
+3. **Rooms & lobby — Opus.** Create/join flows, anonymous auth, presence,
+   share sheet (short link, code, QR). Composes the kit and the schema;
+   well-specified by VISION.md.
+4. **Submission phase — Opus.** The "pitch an idea" input, realtime card
+   stack, anonymous/attributed toggle, host close.
+5. **Swipe deck — Fable.** Gesture physics, card tilt, stamps, superlike,
+   the done/waiting spectator state. The make-or-break screen; budget real
+   tuning time.
+6. **Results reveal — Fable choreography, Opus stats.** Opus computes and
+   renders the stat cards; Fable owns the staged reveal sequence and the
+   screenshot-perfect winner card.
+7. **Bracket mode — Opus, Fable review.** Seeding animation, synchronous
+   matchup screen, timer, bracket overview, bracket-flavored results. The
+   advancement logic already exists from step 2; Fable reviews the
+   integration since this is where realtime and the state machine meet.
+8. **Share polish — Opus, Fable copy pass.** Dynamic OG images for invite
+   and results routes; then a full copy pass in the VISION.md voice.
+9. **Hardening — Opus, Fable review.** Reconnect/resume after phone lock
+   (the most likely real-world failure), host migration, edge states
+   (1 option, 1 player, 40 options).
+
+Testing per house style: the step-2 harness covers phase transitions,
+bracket advancement, ties, and winner math. UI stays test-free; it gets
+judged by feel.
