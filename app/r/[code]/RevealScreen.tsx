@@ -364,7 +364,7 @@ function StatRail({
   );
 }
 
-function StatCard({
+export function StatCard({
   title,
   emoji,
   children,

@@ -10,7 +10,9 @@ import { Avatar } from "@/components/Avatar";
 import { Confetti } from "@/components/Confetti";
 import { SwipeDeck, type DeckCard } from "@/components/SwipeDeck";
 import type { Verdict } from "@/components/Stamp";
+import { BracketOverview } from "@/components/Bracket";
 import { Logo } from "@/components/Logo";
+import type { Matchup, Option } from "@/lib/supabase";
 import { snap, pop, slam } from "@/lib/motion";
 
 const PLAYERS = ["Maya", "Jules", "Sam", "Priya", "Theo"];
@@ -20,6 +22,53 @@ const DECK_SAMPLES: DeckCard[] = [
   { id: "d2", label: "Tacos, obviously" },
   { id: "d3", label: "Movie marathon", pitch: "pajamas mandatory" },
   { id: "d4", label: "Bowling" },
+];
+
+// A settled semifinal bracket so the overview shows every cell state:
+// winners, losers, a bye, the live matchup, and a still-empty final.
+const opt = (id: string, label: string): Option => ({
+  id,
+  room_id: "kit",
+  label,
+  pitch: null,
+  submitted_by: null,
+  created_at: "",
+});
+const BRACKET_OPTIONS: Option[] = [
+  opt("o1", "Karaoke night"),
+  opt("o2", "Tacos, obviously"),
+  opt("o3", "Movie marathon"),
+  opt("o4", "Bowling"),
+  opt("o5", "Escape room"),
+];
+const mu = (
+  round: number,
+  slot: number,
+  rest: Partial<Matchup>,
+): Matchup => ({
+  id: `m${round}-${slot}`,
+  room_id: "kit",
+  round,
+  slot,
+  option_a: null,
+  option_b: null,
+  winner: null,
+  status: "pending",
+  ends_at: null,
+  revoted: false,
+  votes_a: 0,
+  votes_b: 0,
+  votes_count: 0,
+  ...rest,
+});
+const BRACKET_MATCHUPS: Matchup[] = [
+  mu(1, 0, { option_a: "o1", option_b: "o2", winner: "o2", status: "done", votes_a: 1, votes_b: 4 }),
+  mu(1, 1, { option_a: "o3", option_b: "o4", winner: "o3", status: "done", votes_a: 3, votes_b: 2 }),
+  mu(1, 2, { option_a: "o5", status: "done", winner: "o5" }),
+  mu(1, 3, {}),
+  mu(2, 0, { option_a: "o2", option_b: "o3", status: "live" }),
+  mu(2, 1, { option_a: "o5" }),
+  mu(3, 0, {}),
 ];
 
 function ConfettiDemo() {
@@ -157,6 +206,13 @@ export default function Kit() {
             <Stamp verdict="no" />
             <Stamp verdict="super" />
           </div>
+        </Section>
+
+        <Section title="Bracket overview">
+          <BracketOverview
+            matchups={BRACKET_MATCHUPS}
+            options={BRACKET_OPTIONS}
+          />
         </Section>
 
         <Section title="Presence">

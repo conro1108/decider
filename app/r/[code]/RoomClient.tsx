@@ -12,11 +12,14 @@ import {
   ensureSignedIn,
   roomMascot,
   supabase,
+  type Matchup,
   type Option,
   type Player,
   type Room,
   type RoomPeek,
 } from "@/lib/supabase";
+import { BracketRevealScreen } from "./BracketRevealScreen";
+import { BracketScreen } from "./BracketScreen";
 import { RevealScreen } from "./RevealScreen";
 import { SubmitScreen } from "./SubmitScreen";
 import { SwipeScreen } from "./SwipeScreen";
@@ -47,6 +50,7 @@ export function RoomClient({ code }: { code: string }) {
   const [players, setPlayers] = useState<Player[]>([]);
   const [online, setOnline] = useState<Set<string>>(new Set());
   const [options, setOptions] = useState<Option[]>([]);
+  const [matchups, setMatchups] = useState<Matchup[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [hostError, setHostError] = useState<string | null>(null);
   const autoOpened = useRef(false);
@@ -60,6 +64,18 @@ export function RoomClient({ code }: { code: string }) {
     if (data) setPlayers(data);
   }, []);
 
+  // The whole bracket is at most a few dozen rows, so any matchup event just
+  // refetches the lot — no INSERT/UPDATE bookkeeping to get subtly wrong.
+  const refreshMatchups = useCallback(async (roomId: string) => {
+    const { data } = await supabase
+      .from("matchups")
+      .select("*")
+      .eq("room_id", roomId)
+      .order("round")
+      .order("slot");
+    if (data) setMatchups(data);
+  }, []);
+
   const enter = useCallback(
     async (room: Room, me: Player) => {
       setState({ kind: "member", room, me });
@@ -70,8 +86,9 @@ export function RoomClient({ code }: { code: string }) {
         .eq("room_id", room.id)
         .order("created_at");
       if (opts) setOptions(opts);
+      if (room.mode === "bracket") await refreshMatchups(room.id);
     },
-    [refreshPlayers],
+    [refreshPlayers, refreshMatchups],
   );
 
   // Figure out who we are and whether we're in.
@@ -138,9 +155,14 @@ export function RoomClient({ code }: { code: string }) {
               : [...os, payload.new as Option],
           ),
       )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "decider", table: "matchups", filter: `room_id=eq.${roomId}` },
+        () => refreshMatchups(roomId),
+      )
       .subscribe();
     return () => void supabase.removeChannel(ch);
-  }, [roomId, refreshPlayers]);
+  }, [roomId, refreshPlayers, refreshMatchups]);
 
   // Presence: who's actually here right now (vs. joined once and left).
   useEffect(() => {
@@ -271,21 +293,28 @@ export function RoomClient({ code }: { code: string }) {
     return <RevealScreen room={room} players={players} options={options} />;
   }
 
-  if (room.phase !== "lobby") {
-    // Step 7 builds the bracket screens; until then, an honest placeholder.
-    const copy: Record<string, string> = {
-      voting: "Voting is on",
-      revealed: "The votes are in",
-    };
+  if (room.phase === "voting" && room.mode === "bracket") {
     return (
-      <main
-        data-accent={room.accent}
-        className="accent-wash flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center"
-      >
-        <span className="text-5xl">{roomMascot(room.code)}</span>
-        <h1 className="display text-3xl font-bold">{copy[room.phase]}</h1>
-        <p className="text-muted">This screen arrives in the next build step.</p>
-      </main>
+      <BracketScreen
+        room={room}
+        me={me}
+        players={players}
+        options={options}
+        matchups={matchups}
+        onHostAction={hostAction}
+        hostError={hostError}
+      />
+    );
+  }
+
+  if (room.phase === "revealed" && room.mode === "bracket") {
+    return (
+      <BracketRevealScreen
+        room={room}
+        players={players}
+        options={options}
+        matchups={matchups}
+      />
     );
   }
 

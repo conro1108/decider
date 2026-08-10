@@ -31,7 +31,7 @@ which case pick, and log what was picked and why.
 - [x] 4 — Submission phase *(Fable)*
 - [x] 5 — Swipe deck *(Fable)*
 - [x] 6 — Results reveal *(Fable choreography, Opus stats)*
-- [ ] 7 — Bracket mode *(Opus, Fable review)*
+- [x] 7 — Bracket mode *(Fable)*
 - [ ] 8 — Share polish *(Opus, Fable copy pass)*
 - [ ] 9 — Hardening *(Opus, Fable review)*
 
@@ -275,6 +275,32 @@ shipped, deviations from this plan, and what the next step needs to know.
   staged reveal watched on both screens, stat numbers checked against the
   arranged tally; `shots/reveal-*.png`.
 
+- **Step 7 — Bracket mode** *(Fable, 2026-08-10 — plan said Opus with Fable
+  review; Connor asked one Fable session to run steps 7–9, so Fable built and
+  a single review pass covers all three)*. Shipped `components/Bracket.tsx`
+  (`BracketOverview` + `roundName`, with a kit section showing every cell
+  state), `app/r/[code]/BracketScreen.tsx` (seeding shuffle → matchup →
+  tally beat → bracket overview → next, plus sudden-death and captain's-call
+  states), and `BracketRevealScreen.tsx` (champion card mirroring the swipe
+  winner card, "road to the crown" bracket, stat rail: blowout / closest
+  call / whodunit). RoomClient now owns `matchups` state — any realtime
+  matchup event refetches the whole list (a bracket is a few dozen rows;
+  no incremental bookkeeping) — and mounts the bracket branches. The screen
+  is a little view state machine (`boot/intro/matchup/result/overview`);
+  the seeding intro only plays when the first matchup still holds nearly its
+  full clock, so rejoins skip it. Advancement protocol: every client calls
+  `advance_matchup` when `votes_count` says all-in or its clock hits zero,
+  and retries every 2s while the matchup stays live — server no-ops make
+  the spam safe and clock skew self-heals. **Trap found (cost the session
+  an hour): supabase-js query/rpc builders are lazy thenables — `void
+  supabase.rpc(...)` without `.then()`/`await` never sends the request.**
+  Every fire-and-forget call needs a `.then()` on it. Verified with a
+  two-browser flow (unanimous matchup → result beat → overview → split vote
+  → sudden death → split again → captain's call → final → reveal on both
+  screens); `shots/bracket-*.png`. Not exercised end-to-end: byes (server
+  logic is verify.mjs-covered; the "gets a bye" UI shows in the kit and the
+  seeding intro handles odd counts).
+
 ## Open questions / decisions
 
 Forks the plan doesn't cover, and calls made mid-session that later steps
@@ -291,6 +317,12 @@ should know about.
 - *(step 5)* A failed swipe insert is dropped with only a console error; the
   local deck moves on, and a reload re-deals that card since resume reads the
   DB. Self-healing enough for a toy — revisit in step 9 hardening if at all.
+- *(step 7)* Skipped VISION's "upset of the night" stat — seeding is random,
+  so there is no seed order for a late seed to upset. Blowout and closest
+  call carry the rail.
+- *(step 7)* The final's tally beat gets cut short: the room flips to
+  `revealed` in the same transaction that resolves the final, and the reveal
+  drumroll takes over. Judged a feature — the reveal is the payoff.
 - *(step 6)* The reveal names superlike givers (the payoff VISION wants), and
   since swipes go room-readable at reveal, ordinary yes/no votes are
   queryable too even though the UI never lists them. That's a policy choice

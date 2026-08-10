@@ -59,6 +59,24 @@ export type Option = {
   created_at: string;
 };
 
+export type MatchupStatus = "pending" | "live" | "tiebreak" | "done";
+
+export type Matchup = {
+  id: string;
+  room_id: string;
+  round: number;
+  slot: number;
+  option_a: string | null;
+  option_b: string | null;
+  winner: string | null;
+  status: MatchupStatus;
+  ends_at: string | null;
+  revoted: boolean;
+  votes_a: number;
+  votes_b: number;
+  votes_count: number;
+};
+
 export type RoomPeek = {
   question: string;
   mode: Mode;
