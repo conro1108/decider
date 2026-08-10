@@ -253,6 +253,14 @@ expect("the final's winner is the room's winner and the room is revealed",
   bdone.phase === "revealed" && bdone.winner_option === final.option_a,
   JSON.stringify({ phase: bdone.phase, winner: bdone.winner_option }));
 
+// ------------------------------------------------------------- host migration
+
+console.log("\nhost migration");
+await check("a stranger cannot take the wheel", await rpc(stranger, "claim_host", { p_room: room.id }), 400);
+await check("a member can", await rpc(guest, "claim_host", { p_room: room.id }), 204);
+expect("...and the crown moved",
+  (await rest(guest, `rooms?id=eq.${room.id}&select=host_id`).then((r) => r.json()))[0]?.host_id === guest.id);
+
 // ------------------------------------------------------------------ realtime
 
 // The lobby's whole job is names popping in live; if publication membership or

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Avatar } from "@/components/Avatar";
@@ -178,6 +178,49 @@ export function RoomClient({ code }: { code: string }) {
     return () => void supabase.removeChannel(ch);
   }, [roomId, meId, meName]);
 
+  // Phones lock, sockets die, realtime misses what it misses. Coming back to
+  // the foreground refetches everything the channel might have dropped —
+  // that's the whole phone-lock recovery story, and it's enough because every
+  // screen re-derives itself from these rows.
+  useEffect(() => {
+    if (!roomId) return;
+    const resync = async () => {
+      if (document.visibilityState !== "visible") return;
+      const { data } = await supabase.from("rooms").select("*").eq("id", roomId);
+      const room = data?.[0] as Room | undefined;
+      if (!room) return; // swept or offline — nothing sensible to show anyway
+      setState((s) => (s.kind === "member" ? { ...s, room } : s));
+      await refreshPlayers(roomId);
+      const { data: opts } = await supabase
+        .from("options")
+        .select("*")
+        .eq("room_id", roomId)
+        .order("created_at");
+      if (opts) setOptions(opts);
+      if (room.mode === "bracket") await refreshMatchups(roomId);
+    };
+    document.addEventListener("visibilitychange", resync);
+    return () => document.removeEventListener("visibilitychange", resync);
+  }, [roomId, refreshPlayers, refreshMatchups]);
+
+  // Host-gone watch: presence says the host's phone left and stayed gone.
+  // 20s of absence before anyone gets offered the wheel — a locked phone
+  // coming right back shouldn't read as a shipwreck.
+  const hostPlayer =
+    state.kind === "member"
+      ? players.find((p) => p.user_id === state.room.host_id)
+      : undefined;
+  const hostOnline = hostPlayer ? online.has(hostPlayer.id) : true;
+  const [hostGone, setHostGone] = useState(false);
+  useEffect(() => {
+    if (hostOnline) {
+      setHostGone(false);
+      return;
+    }
+    const t = setTimeout(() => setHostGone(true), 20000);
+    return () => clearTimeout(t);
+  }, [hostOnline]);
+
   // The host lands here alone with the share sheet already open (VISION.md).
   useEffect(() => {
     if (
@@ -262,30 +305,42 @@ export function RoomClient({ code }: { code: string }) {
   const isHost = me.user_id === room.host_id;
   const host = players.find((p) => p.user_id === room.host_id);
 
+  // Everything host-gated stops mattering after the reveal, so the lifeboat
+  // only floats before it.
+  const rescue = !isHost && hostGone && room.phase !== "revealed" && (
+    <HostRescue accent={room.accent} hostName={host?.name} roomId={room.id} />
+  );
+
   if (room.phase === "submitting") {
     return (
-      <SubmitScreen
-        room={room}
-        me={me}
-        players={players}
-        options={options}
-        onHostAction={hostAction}
-        hostError={hostError}
-      />
+      <>
+        <SubmitScreen
+          room={room}
+          me={me}
+          players={players}
+          options={options}
+          onHostAction={hostAction}
+          hostError={hostError}
+        />
+        {rescue}
+      </>
     );
   }
 
   if (room.phase === "voting" && room.mode === "swipe") {
     return (
-      <SwipeScreen
-        room={room}
-        me={me}
-        players={players}
-        options={options}
-        online={online}
-        onHostAction={hostAction}
-        hostError={hostError}
-      />
+      <>
+        <SwipeScreen
+          room={room}
+          me={me}
+          players={players}
+          options={options}
+          online={online}
+          onHostAction={hostAction}
+          hostError={hostError}
+        />
+        {rescue}
+      </>
     );
   }
 
@@ -295,15 +350,18 @@ export function RoomClient({ code }: { code: string }) {
 
   if (room.phase === "voting" && room.mode === "bracket") {
     return (
-      <BracketScreen
-        room={room}
-        me={me}
-        players={players}
-        options={options}
-        matchups={matchups}
-        onHostAction={hostAction}
-        hostError={hostError}
-      />
+      <>
+        <BracketScreen
+          room={room}
+          me={me}
+          players={players}
+          options={options}
+          matchups={matchups}
+          onHostAction={hostAction}
+          hostError={hostError}
+        />
+        {rescue}
+      </>
     );
   }
 
@@ -325,6 +383,7 @@ export function RoomClient({ code }: { code: string }) {
       data-accent={room.accent}
       className="accent-wash mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pb-36 pt-10"
     >
+      {rescue}
       <header className="flex flex-col items-center gap-3 text-center">
         <span className="text-4xl">{roomMascot(room.code)}</span>
         <h1 className="display text-[clamp(2rem,8vw,2.75rem)] font-bold leading-[1.05]">
@@ -417,6 +476,52 @@ export function RoomClient({ code }: { code: string }) {
         onClose={() => setSheetOpen(false)}
       />
     </main>
+  );
+}
+
+/**
+ * The lifeboat: presence says the host left and stayed gone, so anyone can
+ * take over. claim_host is any-member on the server; this pill is the only
+ * thing rationing it.
+ */
+function HostRescue({
+  accent,
+  hostName,
+  roomId,
+}: {
+  accent: string;
+  hostName?: string;
+  roomId: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <motion.div
+      data-accent={accent}
+      initial={{ y: -60, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={pop}
+      className="fixed inset-x-0 top-4 z-30 flex justify-center px-5"
+    >
+      <div className="flex items-center gap-3 rounded-[var(--radius-chip)] border border-line bg-raised px-4 py-2.5">
+        <span className="text-sm text-muted">
+          {hostName ?? "The host"}’s gone quiet…
+        </span>
+        <Button
+          className="text-sm"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            const { error } = await supabase.rpc("claim_host", {
+              p_room: roomId,
+            });
+            if (error) console.error("claim_host:", error.message);
+            setBusy(false);
+          }}
+        >
+          Take the wheel
+        </Button>
+      </div>
+    </motion.div>
   );
 }
 

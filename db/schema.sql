@@ -761,6 +761,29 @@ begin
 end;
 $$;
 
+-- The lifeboat for a vanished host (phones die, people bail). Any member may
+-- take the wheel; the server can't see presence, so it doesn't pretend to
+-- judge absence — the UI only offers the button once the host has been gone
+-- a while, and a room's members are all friends by construction.
+create function decider.claim_host(p_room uuid)
+returns void
+language plpgsql security definer
+set search_path = decider, public
+as $$
+declare
+  r decider.rooms;
+begin
+  select * into r from decider.rooms where id = p_room for update;
+  if r.id is null then
+    raise exception 'no such room';
+  end if;
+  if not decider.is_member(p_room) then
+    raise exception 'you are not in this room';
+  end if;
+  update decider.rooms set host_id = auth.uid() where id = p_room;
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Function grants. Postgres grants execute to public by default, so strip
 -- everything and re-grant only the client-facing API.
@@ -774,6 +797,7 @@ grant execute on function decider.advance_room(uuid, text) to authenticated;
 grant execute on function decider.mark_done(uuid) to authenticated;
 grant execute on function decider.advance_matchup(uuid) to authenticated;
 grant execute on function decider.break_tie(uuid, uuid) to authenticated;
+grant execute on function decider.claim_host(uuid) to authenticated;
 
 -- Realtime. Publication membership is dropped with the schema, so it's
 -- re-added on every push. Votes aren't published; votes_count on matchups is

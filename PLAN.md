@@ -33,7 +33,7 @@ which case pick, and log what was picked and why.
 - [x] 6 — Results reveal *(Fable choreography, Opus stats)*
 - [x] 7 — Bracket mode *(Fable)*
 - [x] 8 — Share polish *(Fable)*
-- [ ] 9 — Hardening *(Opus, Fable review)*
+- [x] 9 — Hardening *(Fable)*
 
 ## Architecture
 
@@ -319,6 +319,27 @@ shipped, deviations from this plan, and what the next step needs to know.
   VISION voice as it was built, so the "Fable copy pass" was
   done-by-construction. Not built: a landing-page OG image (the room link is
   the growth loop, the homepage isn't).
+
+- **Step 9 — Hardening** *(Fable, 2026-08-10)*. Three things. (1) Phone-lock
+  recovery: RoomClient refetches room/players/options/matchups on
+  `visibilitychange → visible` — realtime misses whatever it misses while a
+  socket is dead, and every screen re-derives itself from those rows, so a
+  full refetch on wake is the entire story. (2) Host migration: new
+  `claim_host` RPC (any member; pushed, verify has three new checks — 54
+  total) plus a `HostRescue` pill that appears on every pre-reveal screen
+  after presence shows the host gone 20 s straight: "Maya's gone quiet… /
+  Take the wheel". The server deliberately doesn't ration the claim (it
+  can't see presence); the pill's delay is the only gate, fine among
+  friends. (3) Edge states: 1-option/1-player swipe room verified live
+  (swipe → instant reveal, no runner-ups, stats skip themselves); 40
+  options judged safe by inspection (deck renders 3 cards, reveal stagger
+  caps at 8, bracket overview scrolls sideways) — not driven end-to-end.
+  Verified: two-browser migration flow (host context killed → pill → claim
+  → friend gets host controls), solo room flow, and a visibilitychange
+  dispatch smoke test; `shots/host-rescue.png`, `shots/solo-reveal.png`.
+  Not built: mid-deck swipe-insert retry (step 5's dropped-swipe verdict
+  stands — reload re-deals) and the host "nudge" (still no channel that
+  earns it).
 
 ## Open questions / decisions
 
