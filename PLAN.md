@@ -25,7 +25,7 @@ which case pick, and log what was picked and why.
 
 ## Step ledger
 
-- [ ] 1 — Design system kit *(Fable)*
+- [ ] 1 — Design system kit *(Fable)* — in progress 2026-08-09
 - [ ] 2 — Schema + state machine *(Fable)*
 - [ ] 3 — Rooms & lobby *(Opus)*
 - [ ] 4 — Submission phase *(Opus)*
