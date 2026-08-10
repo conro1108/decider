@@ -61,8 +61,8 @@ export function ModeCard({
       aria-pressed={selected}
       className={`flex flex-col items-start gap-2 rounded-[var(--radius-card)] border-2 p-4 text-left transition-colors ${
         selected
-          ? "border-[var(--accent)] bg-surface shadow-[inset_0_0_40px_var(--accent-soft)]"
-          : "border-line bg-surface/60 opacity-70"
+          ? "border-ink bg-surface print-shadow"
+          : "border-ink/20 bg-surface/50 opacity-75"
       }`}
     >
       {m.art}

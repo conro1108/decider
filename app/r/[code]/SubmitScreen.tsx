@@ -89,7 +89,7 @@ export function SubmitScreen({
         </p>
       </header>
 
-      <section className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 shadow-[inset_0_0_40px_var(--accent-soft)]">
+      <section className="print-shadow flex flex-col gap-2 rounded-[var(--radius-card)] border-2 border-ink bg-surface p-4">
         <input
           ref={labelRef}
           value={label}

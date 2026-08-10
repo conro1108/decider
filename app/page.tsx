@@ -82,7 +82,7 @@ export default function Home() {
           onChange={(e) => setQuestion(e.target.value)}
           maxLength={200}
           placeholder="Where are we eating?"
-          className="display w-full rounded-[var(--radius-card)] border border-line bg-surface px-5 py-4 text-2xl font-bold text-ink outline-none placeholder:text-muted/50 focus:border-[var(--accent)]"
+          className="display w-full rounded-[var(--radius-card)] border-2 border-ink/30 bg-surface px-5 py-4 text-2xl font-bold text-ink outline-none placeholder:text-muted/50 focus:border-ink"
         />
       </label>
 
@@ -108,7 +108,7 @@ export default function Home() {
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
           placeholder="Snack Captain"
-          className="w-full rounded-[var(--radius-chip)] border border-line bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-[var(--accent)]"
+          className="w-full rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-ink"
         />
       </label>
 
@@ -127,7 +127,7 @@ export default function Home() {
             onChange={(e) => setSeeds(e.target.value)}
             rows={4}
             placeholder={"Thai\nPizza\nThat weird soup place"}
-            className="w-full rounded-[var(--radius-chip)] border border-line bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-[var(--accent)]"
+            className="w-full rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-4 py-3 text-ink outline-none placeholder:text-muted/50 focus:border-ink"
           />
         </motion.label>
       ) : (
@@ -143,7 +143,7 @@ export default function Home() {
         <span className="text-xs font-semibold uppercase tracking-widest text-muted">
           Who pitched what?
         </span>
-        <div className="flex rounded-[var(--radius-chip)] border border-line bg-surface p-1">
+        <div className="flex rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface p-1">
           {(
             [
               [true, "Secret till reveal"],
@@ -185,7 +185,7 @@ export default function Home() {
           onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
           maxLength={4}
           placeholder="ABCD"
-          className="display w-24 rounded-[var(--radius-chip)] border border-line bg-surface px-3 py-1.5 text-center text-lg font-bold tracking-[0.2em] text-ink outline-none placeholder:text-muted/40 focus:border-[var(--accent)]"
+          className="display w-24 rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-3 py-1.5 text-center text-lg font-bold tracking-[0.2em] text-ink outline-none placeholder:text-muted/40 focus:border-ink"
         />
         <button type="submit" className="font-semibold text-[var(--accent)]">
           Go →

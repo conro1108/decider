@@ -52,23 +52,23 @@ export function ShareSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-black/60"
+            className="fixed inset-0 z-40 bg-ink/45"
           />
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={snap}
-            className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md flex-col items-center gap-5 rounded-t-[var(--radius-card)] border border-b-0 border-line bg-raised px-6 pb-8 pt-5"
+            className="fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-md flex-col items-center gap-5 rounded-t-[var(--radius-card)] border-2 border-b-0 border-ink bg-surface px-6 pb-8 pt-5"
           >
-            <div className="h-1 w-10 rounded-full bg-line" />
+            <div className="h-1 w-10 rounded-full bg-ink/20" />
             <p className="text-sm text-muted">Get your people in here</p>
             <span className="display text-6xl font-bold tracking-[0.18em] text-[var(--accent)]">
               {code}
             </span>
             {url && (
-              <div className="rounded-2xl bg-white p-3">
-                <QRCode value={url} size={144} fgColor="#0e0e11" bgColor="#ffffff" />
+              <div className="rounded-2xl border-2 border-ink bg-white p-3">
+                <QRCode value={url} size={144} fgColor="#1c180f" bgColor="#ffffff" />
               </div>
             )}
             <div className="flex w-full gap-2">

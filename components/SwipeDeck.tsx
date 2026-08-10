@@ -309,7 +309,7 @@ function VerdictButton({
       transition={snap}
       onClick={onClick}
       className="display cursor-pointer rounded-[var(--radius-chip)] border-2 bg-surface px-4 py-2 text-base font-bold tracking-wide"
-      style={{ color, borderColor: `color-mix(in srgb, ${color} 55%, transparent)` }}
+      style={{ color, borderColor: color, boxShadow: `3px 3px 0 color-mix(in srgb, ${color} 30%, transparent)` }}
     >
       {label}
     </motion.button>

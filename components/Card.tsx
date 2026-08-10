@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 /**
- * The surface everything sits on. Soft inner glow in the room accent,
- * no drop shadows (VISION.md, "Shape").
+ * The surface everything sits on: a fresh sheet on the stack. Ink border,
+ * hard offset shadow in the room ink — printed, not lit (VISION.md, "Shape").
  */
 export function Card({
   children,
@@ -13,7 +13,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-[var(--radius-card)] border border-line bg-surface shadow-[inset_0_1px_0_rgba(255,255,255,0.06),inset_0_0_60px_var(--accent-soft)] ${className}`}
+      className={`rounded-[var(--radius-card)] border-2 border-ink bg-surface print-shadow ${className}`}
     >
       {children}
     </div>

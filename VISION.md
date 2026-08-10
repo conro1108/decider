@@ -10,9 +10,11 @@ participant spends in the app feel great."
 Decider is a toy that behaves like a product. The reference class is
 Partiful / Kahoot / Wordle-share-moment: something a group opens on their
 phones in the middle of a conversation, and 90 seconds later there's a winner
-and somebody's laughing about the result. It should look like it came out of a
-Series B startup with a strong creative director — confident type, saturated
-color, motion everywhere it earns its keep, zero enterprise-app residue.
+and somebody's laughing about the result. It should look like a boutique
+print studio made a party flyer — confident type, real ink colors, motion
+everywhere it earns its keep, zero enterprise-app residue. (Dark-mode-neon
+was tried first; it read as default AI-startup chrome, which is its own kind
+of corporate.)
 
 Three product principles:
 
@@ -29,21 +31,23 @@ Three product principles:
 
 ## Design language
 
-Working name for the visual system: **"Loud minimalism."** Very few elements
-on screen, but each one is big and confident.
+Working name for the visual system: **"Hot off the press."** Warm paper,
+heavy ink, riso accents, rubber stamps. Very few elements on screen, but each
+one is big, printed, and slightly crooked.
 
 - **Type**: a characterful display face for headings and option names —
   **Cabinet Grotesk** (Fontshare, free; Clash Display was tried and read too
   goofy) — paired with Inter for UI text. Option names render HUGE. Type
   *is* the interface.
-- **Color**: near-black canvas (`#0E0E11`-ish), one electric accent per room
-  (assigned from a small palette — lime, tangerine, violet, cyan — so each
-  room feels like its own event). Accent drives gradients, glows, and the
-  vote stamps. Light mode is a non-goal for v1; dark reads younger and makes
-  color pop harder.
-- **Shape**: cards with generous radius (24px+), soft inner glow rather than
-  drop shadows. Slight paper-grain/noise texture on the canvas so it doesn't
-  read as flat dev-tool dark mode.
+- **Color**: warm paper canvas (`#F3EEE2`), near-black warm ink, one riso
+  ink per room (the accent names — lime, tangerine, violet, cyan — are
+  stable in the DB; the values are riso green, orange, grape, cobalt), each
+  paired with a partner ink for misregistration, confetti, and result bars.
+  Verdicts are stamp inks: green YES, red NOPE.
+- **Shape**: cards with generous radius (24px), 2px ink borders, and hard
+  offset shadows — a second ink pass slightly off register — instead of
+  glows or blurs. Nothing is lit; everything is printed. Stamps blend
+  multiply so they soak into the paper. Paper-grain noise over everything.
 - **Motion**: springs, never ease curves, for anything the user touches
   (Framer Motion defaults tuned bouncier). Motion budget is real: transitions
   under 300ms, one showpiece animation per screen, nothing animating idly

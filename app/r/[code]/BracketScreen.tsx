@@ -294,10 +294,10 @@ function SideCard({
       whileTap={disabled ? undefined : { scale: 0.97 }}
       animate={picked ? { scale: [1, 1.03, 1] } : { scale: 1 }}
       transition={picked ? { duration: 0.35 } : snap}
-      className={`w-full cursor-pointer rounded-[var(--radius-card)] border bg-surface px-6 py-7 text-center shadow-[inset_0_0_60px_var(--accent-soft)] transition-colors ${
+      className={`print-shadow w-full cursor-pointer rounded-[var(--radius-card)] border-2 bg-surface px-6 py-7 text-center transition-colors ${
         picked
-          ? "border-[var(--accent)] ring-2 ring-[var(--accent)]"
-          : "border-line"
+          ? "border-ink ring-2 ring-[var(--accent)]"
+          : "border-ink/30"
       } ${disabled ? "cursor-default" : ""}`}
     >
       <span className="display block text-[clamp(1.6rem,7vw,2.4rem)] font-bold leading-[1.05]">

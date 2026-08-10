@@ -615,7 +615,7 @@ function JoinScreen({
             maxLength={40}
             autoFocus
             placeholder={idea}
-            className="w-full max-w-xs rounded-[var(--radius-chip)] border border-line bg-surface px-4 py-3 text-center text-lg text-ink outline-none placeholder:text-muted/50 focus:border-[var(--accent)]"
+            className="w-full max-w-xs rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-4 py-3 text-center text-lg text-ink outline-none placeholder:text-muted/50 focus:border-ink"
           />
           {error && <p className="text-sm text-no">{error}</p>}
           <Button

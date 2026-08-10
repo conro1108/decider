@@ -1,16 +1,21 @@
 @import "tailwindcss";
 
+/*
+ * "Hot off the press." Warm paper, heavy ink, riso accents, rubber stamps.
+ * Nothing glows — things are PRINTED: hard offset shadows like a second ink
+ * pass slightly off register, solid borders, multiply-blended stamps.
+ */
 @theme {
-  --color-canvas: #0e0e11;
-  --color-surface: #17171c;
-  --color-raised: #1f1f26;
-  --color-line: rgba(255, 255, 255, 0.08);
-  --color-ink: #f4f4f6;
-  --color-muted: #8f8f9c;
-  --color-yes: #3dff88;
-  --color-no: #ff4d5e;
+  --color-canvas: #f3eee2;
+  --color-surface: #fbf8f0;
+  --color-raised: #ffffff;
+  --color-line: rgba(28, 24, 15, 0.3);
+  --color-ink: #1c180f;
+  --color-muted: #6f685a;
+  --color-yes: #0d8a44;
+  --color-no: #d9291c;
 
-  --radius-card: 28px;
+  --radius-card: 24px;
   --radius-chip: 14px;
 
   --font-display: "Cabinet Grotesk", "Inter", sans-serif;
@@ -18,47 +23,39 @@
 }
 
 /*
- * Room accents. One per room, set via data-accent on any ancestor.
+ * Room accents: one ink per room, plus the partner ink it's printed with.
  * --accent-ink is the text color that sits ON the accent.
+ * Names are stable (they live in the DB); only the inks changed.
  */
 :root,
 [data-accent="lime"] {
-  --accent: #c8ff2e;
-  --accent-2: #3dffb0;
-  --accent-soft: rgba(200, 255, 46, 0.14);
-  --accent-ink: #0e0e11;
+  --accent: #00a05c;
+  --accent-2: #ff69ac;
+  --accent-soft: rgba(0, 160, 92, 0.16);
+  --accent-ink: #1c180f;
 }
 [data-accent="tangerine"] {
-  --accent: #ff7a1a;
-  --accent-2: #ff3d8a;
-  --accent-soft: rgba(255, 122, 26, 0.16);
-  --accent-ink: #0e0e11;
+  --accent: #f04e11;
+  --accent-2: #f5b301;
+  --accent-soft: rgba(240, 78, 17, 0.15);
+  --accent-ink: #1c180f;
 }
 [data-accent="violet"] {
-  --accent: #a06bff;
-  --accent-2: #ff6bd6;
-  --accent-soft: rgba(160, 107, 255, 0.17);
-  --accent-ink: #0e0e11;
+  --accent: #6231d6;
+  --accent-2: #ff4f7e;
+  --accent-soft: rgba(98, 49, 214, 0.13);
+  --accent-ink: #f3eee2;
 }
 [data-accent="cyan"] {
-  --accent: #2ee6ff;
-  --accent-2: #6b8aff;
-  --accent-soft: rgba(46, 230, 255, 0.14);
-  --accent-ink: #0e0e11;
+  --accent: #1d49d6;
+  --accent-2: #23a7d7;
+  --accent-soft: rgba(29, 73, 214, 0.12);
+  --accent-ink: #f3eee2;
 }
 
-/*
- * The accent pair as a fill. Used sparingly: the logo, the super stamp.
- * Body copy and headlines stay ink — the gradient's home is .accent-wash.
- */
+/* The two room inks as one fill — result bars, the super stamp's moment. */
 .gradient-accent {
   background: linear-gradient(120deg, var(--accent), var(--accent-2));
-}
-.gradient-text {
-  background: linear-gradient(110deg, var(--accent) 20%, var(--accent-2) 80%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 body {
@@ -70,33 +67,43 @@ body {
 }
 
 /*
- * THE background: a tasteful two-hue gradient — accent glowing in from the
- * top, its partner hue breathing in from the bottom corner, both barely
- * above black. Gradients live here and in the logo, not in copy.
+ * THE background: paper with the room's inks breathing in from the edges —
+ * a blank flyer before the press runs. Barely-there; the paper stays paper.
  */
 .accent-wash {
   background:
-    radial-gradient(120% 90% at 50% -20%, var(--accent-soft), transparent 60%),
+    radial-gradient(110% 70% at 50% -15%, var(--accent-soft), transparent 55%),
     radial-gradient(
-      90% 70% at 105% 105%,
-      color-mix(in srgb, var(--accent-2) 11%, transparent),
+      80% 60% at 108% 108%,
+      color-mix(in srgb, var(--accent-2) 12%, transparent),
       transparent 60%
     ),
     var(--color-canvas);
 }
 
-/* Paper grain over the canvas so dark mode doesn't read flat. */
+/* Paper grain. On cream it reads as actual stock, not a dev-tool filter. */
 .grain::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 50;
   pointer-events: none;
-  opacity: 0.05;
+  opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .display {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
+}
+
+/*
+ * The print shadow: a hard offset in the room ink, like the sheet shifted
+ * on the press. THE shadow of the system — nothing blurs, nothing glows.
+ */
+.print-shadow {
+  box-shadow: 5px 6px 0 var(--accent-soft);
+}
+.print-shadow-hard {
+  box-shadow: 4px 4px 0 var(--color-ink);
 }

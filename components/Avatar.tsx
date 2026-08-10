@@ -22,7 +22,7 @@ export function Avatar({
       animate={{ scale: 1, y: 0 }}
       transition={{ ...pop, delay }}
       title={name}
-      className="display flex items-center justify-center rounded-full border border-line bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+      className="display flex items-center justify-center rounded-full border-2 border-ink bg-[var(--accent)] font-bold text-[var(--accent-ink)]"
       style={{ width: size, height: size, fontSize: size * 0.42 }}
     >
       {name.trim().charAt(0).toUpperCase()}

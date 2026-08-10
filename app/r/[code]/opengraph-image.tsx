@@ -17,11 +17,14 @@ export const contentType = "image/png";
 export const alt = "Decider — your group can't decide. Decider can.";
 
 const ACCENTS: Record<string, [string, string]> = {
-  lime: ["#c8ff2e", "#3dffb0"],
-  tangerine: ["#ff7a1a", "#ff3d8a"],
-  violet: ["#a06bff", "#ff6bd6"],
-  cyan: ["#2ee6ff", "#6b8aff"],
+  lime: ["#00a05c", "#ff69ac"],
+  tangerine: ["#f04e11", "#f5b301"],
+  violet: ["#6231d6", "#ff4f7e"],
+  cyan: ["#1d49d6", "#23a7d7"],
 };
+const PAPER = "#f3eee2";
+const INK = "#1c180f";
+const MUTED = "#6f685a";
 
 const font = (file: string) =>
   readFile(join(process.cwd(), "lib", "fonts", file));
@@ -63,23 +66,26 @@ export default async function OgImage({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          backgroundColor: "#0e0e11",
-          backgroundImage: `radial-gradient(90% 70% at 50% -10%, ${accent}2b, transparent 60%), radial-gradient(70% 60% at 100% 110%, ${accent2}22, transparent 60%)`,
+          backgroundColor: PAPER,
+          backgroundImage: `radial-gradient(90% 70% at 50% -10%, ${accent}24, transparent 60%), radial-gradient(70% 60% at 100% 110%, ${accent2}1f, transparent 60%)`,
           fontFamily: "Cabinet Grotesk",
-          color: "#f4f4f6",
+          color: INK,
         }}
       >
+        {/* wordmark, printed slightly off register */}
         <div
           style={{
+            display: "flex",
+            position: "relative",
+            transform: "rotate(-2deg)",
             fontSize: 44,
             fontWeight: 800,
-            backgroundImage: `linear-gradient(110deg, ${accent} 20%, ${accent2} 80%)`,
-            backgroundClip: "text",
-            color: "transparent",
-            transform: "rotate(-2deg)",
           }}
         >
-          decider
+          <div style={{ position: "absolute", left: 3, top: 3, color: accent }}>
+            decider
+          </div>
+          <div style={{ color: INK }}>decider</div>
         </div>
 
         <div
@@ -91,13 +97,13 @@ export default async function OgImage({
           }}
         >
           {kicker && revealed && (
-            <div style={{ fontSize: 30, color: "#8f8f9c" }}>{kicker}</div>
+            <div style={{ fontSize: 30, color: MUTED }}>{kicker}</div>
           )}
           {kicker && !revealed && (
             <div
               style={{
                 fontSize: 30,
-                color: "#8f8f9c",
+                color: MUTED,
                 textTransform: "uppercase",
                 letterSpacing: 6,
               }}
@@ -136,7 +142,7 @@ export default async function OgImage({
             justifyContent: "space-between",
           }}
         >
-          <div style={{ fontSize: 30, color: "#8f8f9c" }}>{footer}</div>
+          <div style={{ fontSize: 30, color: MUTED }}>{footer}</div>
           {peek && (
             <div
               style={{
@@ -145,10 +151,11 @@ export default async function OgImage({
                 fontWeight: 700,
                 letterSpacing: 12,
                 color: accent,
-                border: "2px solid rgba(255,255,255,0.14)",
-                borderRadius: 20,
+                border: `3px solid ${INK}`,
+                borderRadius: 18,
                 padding: "10px 28px",
-                backgroundColor: "#17171c",
+                backgroundColor: "#fbf8f0",
+                boxShadow: `6px 6px 0 ${accent}40`,
               }}
             >
               {code.toUpperCase()}

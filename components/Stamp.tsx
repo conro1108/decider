@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The vote stamp that slams onto a card mid-swipe. Rendered rotated and
- * oversized; the parent controls opacity/scale from drag distance.
+ * The vote stamp that slams onto a card mid-swipe. An actual rubber stamp:
+ * inked border, multiply blend so it soaks into the paper, always crooked.
+ * The parent controls opacity/scale from drag distance.
  */
 const LOOKS = {
   yes: { text: "YES", color: "var(--color-yes)", tilt: -12 },
@@ -16,13 +17,12 @@ export function Stamp({ verdict }: { verdict: Verdict }) {
   const { text, color, tilt } = LOOKS[verdict];
   return (
     <span
-      className="display inline-block rounded-xl border-4 px-4 py-1 text-4xl font-bold tracking-wide"
+      className="display inline-block rounded-lg border-4 px-4 py-1 text-4xl font-bold tracking-wide mix-blend-multiply"
       style={{
         color,
         borderColor: color,
         rotate: `${tilt}deg`,
-        textShadow: `0 0 24px ${color}`,
-        boxShadow: `0 0 24px color-mix(in srgb, ${color} 25%, transparent)`,
+        boxShadow: `inset 0 0 0 1.5px ${color}`,
       }}
     >
       {text}
