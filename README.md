@@ -1,42 +1,42 @@
 # decider
 
-A group decision-making utility. Someone proposes a set of options, a group
-weighs in, and the tool spits out a winner (or a ranked result). Built for
-things like "where should we eat" or "which movie are we watching" — low
-stakes, needs to be fast to set up and fun to use.
+Your group can't decide. Decider can.
 
-Two modes for turning options into a decision:
+Someone opens a room, the group piles in from a link or QR code — no accounts,
+no install — and 90 seconds later there's a winner and somebody's laughing
+about the result. Built for "where should we eat" and "which movie": low
+stakes, fast to set up, fun to use.
 
-## Swipe mode
+**Try it: [decider-six.vercel.app](https://decider-six.vercel.app)**
 
-Anyone in the group submits ideas. Once submissions close, everyone swipes
-through all the proposals Tinder-style — yes/no (maybe a superlike/hard-pass
-too) — one at a time. Once everyone's done, the tool analyzes the votes and
-surfaces the winner(s): highest approval rate, most consensus, biggest
-polarizers, etc.
+| | | |
+|---|---|---|
+| ![Start a room](docs/shots/landing.png) | ![Swipe the deck](docs/shots/swipe.png) | ![The reveal](docs/shots/reveal.png) |
 
-Good for: open-ended brainstorming where you don't know the options up front,
-and you want everyone's honest read on each one independently.
+## Two ways to decide
 
-## Bracket mode
+**Swipe** — everyone pitches ideas, then everyone judges every idea
+Tinder-style (with one superlike to spend). The reveal names the winner, plus
+the most divisive pick, the instant-chemistry pick, and who pitched what — if
+the host chose to keep that secret till the end.
 
-All the options are seeded into a head-to-head bracket. The group votes on
-each matchup, the winner advances, and it plays out like a tournament until
-one option remains.
-
-Good for: a fixed list of known options where you want a decisive,
-one-winner-takes-all elimination — and the drama of a bracket is part of the
-fun.
-
-## Shared mechanics
-
-Both modes share the same basic shape:
-- A room/session that a group joins (no accounts needed to participate)
-- A submission phase (someone seeds the options — either from the group or
-  pre-set by the organizer)
-- A voting phase (swipe or bracket, depending on mode)
-- A results view once voting closes
+**Bracket** — a fixed list of options seeded into a head-to-head knockout.
+The group votes each matchup live on a timer, sudden-death tiebreaks included,
+until one champion remains. The drama is the point.
 
 ## Status
 
-Early — this README is the thinking, not a spec. Nothing's built yet.
+Both modes are live end-to-end: rooms, QR invites, live participant presence,
+voting, staged reveals. The current look is the "hot off the press" redesign —
+paper, ink, riso accents, rubber stamps. `VISION.md` holds the design
+convictions; the mechanics are trivial, the product is the feel.
+
+## Stack
+
+Next.js (App Router) on Vercel + Supabase (Postgres, Realtime, anonymous
+auth). Framer Motion for the physics-y bits.
+
+```bash
+npm install
+npm run dev
+```

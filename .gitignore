@@ -5,5 +5,5 @@ out/
 !.env
 *.tsbuildinfo
 next-env.d.ts
-shots/
+/shots/
 .DS_Store
