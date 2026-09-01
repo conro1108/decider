@@ -566,7 +566,13 @@ function JoinScreen({
     setIdea(NAME_IDEAS[Math.floor(Math.random() * NAME_IDEAS.length)]);
   }, []);
 
-  const closed = peek.phase === "voting" || peek.phase === "revealed";
+  // The peek is a snapshot; the server is the truth. A join refused for
+  // "voting" means the round closed under us — show the closed screen, not
+  // an error under a name box that can't do anything.
+  const closed =
+    peek.phase === "voting" ||
+    peek.phase === "revealed" ||
+    error?.includes("closed");
 
   async function submit() {
     if (!name.trim() || busy) return;
@@ -580,43 +586,63 @@ function JoinScreen({
       data-accent={peek.accent}
       className="accent-wash mx-auto flex min-h-dvh w-full max-w-md flex-col items-center justify-center gap-6 px-6 text-center"
     >
-      <motion.span
+      <motion.h2
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={pop}
-        className="text-5xl"
+        className="text-3xl"
       >
-        {roomMascot(code)}
-      </motion.span>
+        <Logo />
+      </motion.h2>
       <div className="flex flex-col gap-2">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted">
-          You’ve been summoned to settle
+          {peek.phase === "revealed"
+            ? "This one's settled"
+            : "You’ve been summoned to settle"}
         </p>
         <h1 className="display text-[clamp(2.25rem,9vw,3rem)] font-bold leading-[1.05]">
           {peek.question}
         </h1>
-        <p className="text-sm text-muted">
-          {peek.players === 1
-            ? "1 friend is already in"
-            : `${peek.players} friends are already in`}
-        </p>
+        {!closed && (
+          <p className="text-sm text-muted">
+            {peek.players === 1
+              ? "1 friend is already in"
+              : `${peek.players} friends are already in`}
+          </p>
+        )}
       </div>
 
       {closed ? (
-        <p className="text-muted">
-          Voting already started — this round’s closed. Catch the next one.
-        </p>
+        <>
+          {peek.phase === "revealed" && peek.winner ? (
+            <p className="text-lg text-ink">
+              The winner: <strong className="display">{peek.winner}</strong>
+            </p>
+          ) : (
+            <p className="text-muted">
+              Voting’s already underway, so this round is closed to newcomers.
+            </p>
+          )}
+          <Link href="/" className="font-semibold text-[var(--accent)]">
+            Start your own →
+          </Link>
+        </>
       ) : (
         <>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && submit()}
-            maxLength={40}
-            autoFocus
-            placeholder={idea}
-            className="w-full max-w-xs rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-4 py-3 text-center text-lg text-ink outline-none placeholder:text-muted/50 focus:border-ink"
-          />
+          <label className="flex w-full max-w-xs flex-col gap-2">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted">
+              Your name
+            </span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && submit()}
+              maxLength={40}
+              autoFocus
+              placeholder={`e.g. ${idea}`}
+              className="w-full rounded-[var(--radius-chip)] border-2 border-ink/30 bg-surface px-4 py-3 text-center text-lg text-ink outline-none placeholder:text-muted/50 focus:border-ink"
+            />
+          </label>
           {error && <p className="text-sm text-no">{error}</p>}
           <Button
             size="lg"
@@ -628,9 +654,6 @@ function JoinScreen({
           </Button>
         </>
       )}
-      <p className="text-xs text-muted/60">
-        <Logo className="text-sm" />
-      </p>
     </main>
   );
 }
