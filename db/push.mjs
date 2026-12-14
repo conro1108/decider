@@ -21,7 +21,7 @@ function loadEnv() {
   try {
     raw = readFileSync(ENV_FILE, "utf8");
   } catch {
-    die(`missing ${ENV_FILE} — see the Shared Supabase section of ~/projects/CLAUDE.md`);
+    die(`missing ${ENV_FILE} — see the Shared Supabase section of ~/projects/AGENTS.md`);
   }
   const env = {};
   for (const line of raw.split("\n")) {
