@@ -7,7 +7,7 @@ no install — and 90 seconds later there's a winner and somebody's laughing
 about the result. Built for "where should we eat" and "which movie": low
 stakes, fast to set up, fun to use.
 
-**Try it: [decider-six.vercel.app](https://decider-six.vercel.app)**
+**Try it: [decider-six.vercel.app](https://decider.connorrowe.dev)**
 
 | | | |
 |---|---|---|
